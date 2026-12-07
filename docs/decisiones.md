@@ -202,6 +202,20 @@ Formato: **decisión** · por qué · alternativa descartada · costo de reverti
 | 99 | **La unidad se cambia también tocándola debajo del peso, en el panel de la serie** (abre las opciones del ejercicio) | Decisión de Gonza. En la primera sesión no encontró el cambio de unidad, que estaba solo en "···", y anotó en kg un tríceps en lb. El panel es donde está anotando. | El encabezado de la columna; dejarlo en "···" más visible. | barato |
 | 100 | **Cambiar la unidad pasa a la unidad nueva todas las series de hoy de ese ejercicio, hechas o no, con el mismo número** (acota la 23 a sesiones anteriores) | Decisión de Gonza. Es la misma máquina en la misma sesión: si la unidad cambia, la que estaba era la equivocada, y el número ya se había leído de la máquina. Antes, una serie ya tocada quedaba en kg aunque la pantalla dijera lb. | Solo las pendientes; convertir el peso. | barato |
 
+## Bloque de potencia (07/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 101 | **Un tipo de slot nuevo, `"type": "power"`, con complejos, descanso en el par y entre complejos (rangos) y el par de ejercicios con sus reps** | SPEC 5.1. El par es una unidad: un orden fijo y un descanso que depende de en qué parte del complejo estás. Los slots de hipertrofia no cambian (`type` tiene default). | Dos slots enlazados como superserie: el orden y los dos descansos quedarían repartidos entre slots. | medio |
+| 102 | **Cada complejo anota una serie por ejercicio, a nombre de ese ejercicio** | El historial sigue al ejercicio (regla dura): la cargada tiene su peso y los saltos su altura, y cada uno se prellena desde su vez anterior. | Una fila por complejo con los dos ejercicios adentro: otra tabla para sincronizar y otro historial. | caro |
+| 103 | **"Velocidad ok" por ejercicio, en lugar de la cadencia; una serie de potencia tiene `tempoOk` vacío** | Decisión de Gonza (uno por ejercicio). El check vacío distingue la serie sin otra columna; `speed_ok` es nueva. | Uno por complejo; reusar `tempoOk` con otro significado. | medio |
+| 104 | **Los saltos anotan la altura del cajón en cm, de a 5, sin peso** (ejercicios con `height: true`) | Es la carga del salto: sirve para ver si sube o si se bajó por la rodilla. | Solo reps. | barato |
+| 105 | **El descanso arranca en el mínimo de cada rango: 15 s después de la cargada, 2 min al cerrar el complejo** | Decisión de Gonza. Se alarga con +15 s. | El máximo; el medio. | barato |
+| 106 | **Sin RIR, técnicas, progresión ni alerta de retroceso. La firma lleva `power` en lugar de la cadencia. Descarga: mitad de complejos, redondeando para arriba** | SPEC: velocidad máxima, lejos del fallo. La progresión doble pide llegar al techo del rango, que acá no es la meta. La descarga sigue la regla de las series. | Progresión por velocidad. | barato |
+| 107 | **Saltear es todo el bloque; no hay una opción para sacar solo los saltos** | Decisión de Gonza. Sin saltos, la cargada sola se anota igual que el complejo, salvo que quedaría a medias. | "Sin saltos hoy" en las opciones. | barato |
+| 108 | **Un complejo cuenta como una serie, recién con los dos ejercicios hechos** | Como una serie unilateral: el progreso de la sesión y el resumen hablan de complejos. | Contar cada ejercicio como una serie. | barato |
+| 109 | **Aductores en máquina, 3×10-15 en Lower A de los dos planes; desde el mesociclo 2, 2 series más al final de Día 5 (5 días) o de Lower B (4 días)** | SPEC; decisión de Gonza de sumarlo junto con el bloque. `fromMesocycle` en el slot: el día lista el slot y la app lo muestra desde ese mesociclo. Incremento 2,5 kg. | Un día distinto por mesociclo en `routine.json`. | barato |
+
 ## Pendiente
 - **Fase 8, probar en el iPhone** (el secreto `VAPID_PRIVATE_KEY` ya está cargado): activar en
   Ajustes, bloquear el teléfono durante un descanso, +15 s, Saltar, la app a la vista, el

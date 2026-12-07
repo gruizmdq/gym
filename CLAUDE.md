@@ -59,6 +59,10 @@ pará y preguntá.
   todos los pesajes (`/body/weights`). Sin tablas nuevas.
 - **Unidad en plena sesión (rama `exercise-unit`):** la unidad se toca debajo del peso, en el
   panel, y cambiarla pasa las series de hoy de ese ejercicio a la unidad nueva.
+- **Bloque de potencia (rama `power-block`, sale de `exercise-unit`):** slot de potencia
+  (complejo de contraste) al inicio de Lower A, con su pantalla en la sesión, y aductores en
+  Lower A (más 2 series desde el mesociclo 2 en Día 5 o Lower B). Dexie v7 y la migración
+  `20261207010000_power_sets.sql`, ya aplicada en el proyecto real (07/12/2026).
 
 ## Plan por fases
 | Fase | Contenido | Lista cuando |
@@ -201,7 +205,8 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
   `routines` (local y Supabase); cada sesión guarda con qué versión se hizo.
   Cada plan lista sus días completos, **sin herencia**. Los días tienen una clave
   compartida entre planes (`lower-a`). Los avisos por semana (test de banca) son datos
-  del día, no código.
+  del día, no código. Un slot es de hipertrofia (el default) o de potencia
+  (`"type": "power"`), y puede arrancar en un mesociclo (`fromMesocycle`).
 
 ## Reglas de dominio
 - **Rotación:** "hoy toca" es la sesión siguiente a la última completada (por fecha), en la secuencia
@@ -226,7 +231,8 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
 - **Principal de Lower A:** alterna péndulo (mesociclos impares) y sentadilla de palanca
   (pares). La prensa queda fija.
 - **Firma de prescripción** = clave de día + ejercicio realmente usado + rango de reps +
-  cadencia + técnica del slot. Unilateral es parte del ejercicio: la extensión unilateral
+  cadencia + técnica del slot (en un bloque de potencia, `power` en lugar de la cadencia y sin
+  técnica). Unilateral es parte del ejercicio: la extensión unilateral
   es otro ejercicio del catálogo, con su propio historial.
 - **El historial sigue al ejercicio, nunca al lugar en la rutina.** Cambiar de rutina o
   reemplazar un ejercicio no pierde ni mezcla historial. Los ids del catálogo son estables:
@@ -272,7 +278,8 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
     sigue, se reprograma; si se saltea o se termina o descarta la sesión, se cancela.
   - Empezar la serie siguiente sin tocar Saltar no lo cancela: el descanso sigue corriendo.
   - "Terminó el descanso" y abajo "Sigue Prensa · serie 3 de 3" (al ejercicio le quedan
-    series), "Sigue <el siguiente con series>" o "Terminaste todos los ejercicios".
+    series), "Sigue <el siguiente con series>" o "Terminaste todos los ejercicios". En un
+    bloque de potencia: "Sigue Saltos al cajón · complejo 2 de 4".
   - Llega aunque la app esté a la vista. Al volver a la app se borran las del descanso. Al
     tocarla vuelve a la app donde estaba; si iOS la cerró, abre el ejercicio del descanso.
   - Un solo aviso por descanso. Si el push service no lo entrega en 60 s, se pierde.
@@ -286,6 +293,22 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
     y al terminarla se ordena al final de ese día. La vez anterior solo mira lo anterior a
     esa fecha. En el historial dice "cargada después" en vez de la duración.
 - **Test de banca:** en Upper A de la semana 5 aparece el aviso "banca primero y pesada".
+- **Bloque de potencia** (complejo de contraste, al inicio de Lower A):
+  - Complejos, descanso en el par y entre complejos (rangos) y dos ejercicios, cada uno con
+    sus reps. Sin cadencia, sin RIR y sin técnicas: velocidad máxima, lejos del fallo.
+  - Cada complejo anota una serie por ejercicio, a su nombre (el historial sigue al ejercicio).
+    Una serie de potencia no tiene cadencia (`tempoOk` vacío) y lleva "Velocidad ok", uno por
+    ejercicio, prendido por defecto.
+  - Los saltos anotan la altura del cajón en cm (ejercicios con `height`), de a 5, sin peso.
+  - Cada ejercicio prellena desde su vez anterior; lo tocado hoy en un complejo anterior pasa
+    a los que siguen.
+  - El descanso arranca en el mínimo de cada rango: el del par después del primero, el de entre
+    complejos al cerrar el complejo.
+  - Un complejo cuenta como una serie recién con los dos ejercicios hechos.
+  - Saltear es todo el bloque. Descarga: mitad de complejos, redondeando para arriba.
+  - No entra en progresión, alerta de retroceso ni técnicas.
+- **Aductores:** 3×10-15 en Lower A de los dos planes. Desde el mesociclo 2, 2 series más al
+  final de Día 5 (5 días) o de Lower B (4 días).
 - **Unilaterales:**
   - Va primero el lado débil: extensión, izquierda; curl femoral, derecha. Donde la rutina
     no lo indica es indistinto, y se muestra la izquierda primero.
@@ -325,8 +348,10 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
     sesiones descartadas ni sus series. La sesión en curso entra.
   - CSV: una fila por serie hecha de las sesiones terminadas (también con pendientes o
     cargadas después), en orden cronológico y, dentro de la sesión, por orden de slot. Peso y
-    unidad como se anotaron (sin convertir); técnica solo si se hizo. Encabezados y valores en
-    español; coma como separador, punto decimal, UTF-8 con BOM.
+    unidad como se anotaron (sin convertir); técnica solo si se hizo. Un bloque de potencia va
+    complejo por complejo, con "Velocidad ok" en vez de cadencia y la altura de los saltos en
+    "Altura (cm)". Encabezados y valores en español; coma como separador, punto decimal,
+    UTF-8 con BOM.
 - **MCP remoto:**
   - "Hoy" es la fecha de Buenos Aires: el Worker corre en UTC.
   - Lee estado, rutina de una semana, catálogo, sesiones, una sesión, historial de un
