@@ -280,12 +280,23 @@ export function saveNotes(sessionId: string, notes: string): Promise<void> {
   })
 }
 
+// Changing the unit moves the session's sets of that exercise to the new unit with the same
+// number: same machine, same session, the unit was the wrong one. Earlier sessions keep theirs.
 export async function configureExercise(
+  sessionId: string,
   exerciseId: string,
   unit: Unit,
   step: number,
 ): Promise<void> {
-  await db.exerciseSettings.put({ exerciseId, unit, step, ...stamp() })
+  await db.transaction('rw', db.exerciseSettings, db.sets, async () => {
+    await db.exerciseSettings.put({ exerciseId, unit, step, ...stamp() })
+    const other = await db.sets
+      .where('sessionId')
+      .equals(sessionId)
+      .filter((s) => s.exerciseId === exerciseId && s.unit !== unit)
+      .toArray()
+    await db.sets.bulkPut(other.map((s) => ({ ...s, unit, ...stamp() })))
+  })
   scheduleSync()
 }
 

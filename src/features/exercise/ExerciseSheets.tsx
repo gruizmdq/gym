@@ -51,7 +51,7 @@ export function OptionsSheet({
                 key={u}
                 type="button"
                 aria-pressed={current.unit === u}
-                onClick={() => void configureExercise(exercise.id, u, initialStep(u))}
+                onClick={() => void configureExercise(sessionId, exercise.id, u, initialStep(u))}
                 className={`h-8 flex-1 rounded-lg font-semibold text-sub ${current.unit === u ? 'bg-surface text-ink shadow-sm' : 'text-ink-2'}`}
               >
                 {UNIT_NAME[u]}
@@ -59,8 +59,8 @@ export function OptionsSheet({
             ))}
           </div>
           <p className="text-foot text-ink-3">
-            Cada serie guarda su unidad: lo que anotaste antes no cambia. Los ladrillos se comparan
-            solo con ladrillos y no suman al volumen en kg.
+            Las series de hoy pasan a la unidad nueva con el mismo número; las de otros días no
+            cambian. Los ladrillos se comparan solo con ladrillos y no suman al volumen en kg.
           </p>
         </fieldset>
       )}
@@ -76,7 +76,7 @@ export function OptionsSheet({
               className="absolute inset-0 cursor-pointer opacity-0"
               value={current.step}
               onChange={(e) =>
-                void configureExercise(exercise.id, current.unit, Number(e.target.value))
+                void configureExercise(sessionId, exercise.id, current.unit, Number(e.target.value))
               }
             >
               {STEPS[current.unit].map((p) => (
