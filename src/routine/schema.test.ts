@@ -86,6 +86,20 @@ function slot(r: Fixture, i: number) {
   return s
 }
 
+function power(first: string, second: string): Record<string, unknown> {
+  return {
+    id: 'power',
+    type: 'power',
+    complexes: 4,
+    pairRest: { min: 15, max: 30 },
+    rest: { min: 120, max: 180 },
+    pair: [
+      { exercise: first, reps: { min: 2, max: 3 } },
+      { exercise: second, reps: { min: 3, max: 3 } },
+    ],
+  }
+}
+
 describe('RoutineSchema', () => {
   it('accepts the base fixture', () => {
     expect(RoutineSchema.safeParse(base()).success).toBe(true)
@@ -158,6 +172,16 @@ describe('RoutineSchema', () => {
       'week without RIR that is not a deload',
       (r) => delete (r.mesocycle.weeks[1] as Record<string, unknown>).deload,
       'Missing the RIR',
+    ],
+    [
+      'power block with an exercise that does not exist',
+      (r) => slots(r).unshift(power('hang-clean', 'leg-press')),
+      'lower-a.power: exercise hang-clean does not exist',
+    ],
+    [
+      'unilateral exercise in a power block',
+      (r) => slots(r).unshift(power('leg-press', 'unilateral-leg-extension')),
+      'lower-a.power: no unilateral exercise in a power block',
     ],
     ['malformed tempo', (r) => (slot(r, 0).tempo = '2-1-1'), 'Format 2-1-1-0'],
     ['field with a typo', (r) => (slot(r, 0).set = 3), 'set'],

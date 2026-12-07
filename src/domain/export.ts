@@ -3,7 +3,7 @@ import type { IsoDate } from './dates'
 import { signatureTechnique } from './lastTime'
 import { TECHNIQUE_LABEL } from './prescription'
 import type { SessionStatus } from './rotation'
-import { type LoggedSet, sides } from './sets'
+import { isPowerSet, type LoggedSet, sides } from './sets'
 
 // Export: the full backup in JSON and the sets in CSV, one row per set. Pure: the data and the
 // moment come in as parameters.
@@ -77,7 +77,9 @@ export const CSV_HEADER = [
   'Peso',
   'Unidad',
   'Reps',
+  'Altura (cm)',
   'Cadencia ok',
+  'Velocidad ok',
   'Técnica',
   'Reps técnica',
   'Descarga',
@@ -86,7 +88,7 @@ export const CSV_HEADER = [
 
 const SIDE = { left: 'izquierda', right: 'derecha' } as const
 const UNIT = { kg: 'kg', lb: 'lb', bricks: 'ladrillos' } as const
-const yesNo = (value: boolean | undefined) => (value ? 'sí' : 'no')
+const yesNo = (value: boolean | null | undefined) => (value ? 'sí' : 'no')
 
 function field(value: string | number): string {
   const text = String(value)
@@ -114,7 +116,14 @@ export function setsCsv(routine: Routine, sessions: ExportSession[], sets: Expor
     const sideIndex = (set: ExportSet) => {
       const slot = slots.find((s) => s.id === set.slotId)
       const unilateral = exercises.get(set.exerciseId)?.unilateral ?? false
-      return sides(unilateral, slot?.firstSide).indexOf(set.side)
+      return sides(unilateral, slot?.type === 'hypertrophy' ? slot.firstSide : undefined).indexOf(
+        set.side,
+      )
+    }
+    // A power block goes complex by complex, each in the order of its pair.
+    const partIndex = (set: ExportSet) => {
+      const slot = slots.find((s) => s.id === set.slotId)
+      return slot?.type === 'power' ? slot.pair.findIndex((p) => p.exercise === set.exerciseId) : 0
     }
     const own = sets
       .filter((s) => s.sessionId === session.id && s.done)
@@ -122,9 +131,11 @@ export function setsCsv(routine: Routine, sessions: ExportSession[], sets: Expor
         (a, b) =>
           slotIndex(a.slotId) - slotIndex(b.slotId) ||
           a.slotId.localeCompare(b.slotId) ||
-          a.exerciseId.localeCompare(b.exerciseId) ||
-          a.number - b.number ||
-          sideIndex(a) - sideIndex(b),
+          (isPowerSet(a) && isPowerSet(b)
+            ? a.number - b.number || partIndex(a) - partIndex(b)
+            : a.exerciseId.localeCompare(b.exerciseId) ||
+              a.number - b.number ||
+              sideIndex(a) - sideIndex(b)),
       )
 
     for (const set of own) {
@@ -143,7 +154,9 @@ export function setsCsv(routine: Routine, sessions: ExportSession[], sets: Expor
           set.weight ?? '',
           set.weight === null ? '' : UNIT[set.unit],
           set.reps,
-          yesNo(set.tempoOk),
+          set.height ?? '',
+          isPowerSet(set) ? '' : yesNo(set.tempoOk),
+          isPowerSet(set) ? yesNo(set.speedOk) : '',
           technique ? TECHNIQUE_LABEL[technique as keyof typeof TECHNIQUE_LABEL] : '',
           technique ? (set.techniqueReps ?? '') : '',
           yesNo(session.deload),

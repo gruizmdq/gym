@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { changeCurrentPlan } from '../../data/actions'
 import type { Weight } from '../../data/db'
 import { addDays, type IsoDate } from '../../domain/dates'
-import { TECHNIQUE_LABEL } from '../../domain/prescription'
+import { POWER_NAME, TECHNIQUE_LABEL } from '../../domain/prescription'
 import { routine } from '../../routine/routine'
 import { duration, formatKg, longDate, range, rir } from '../../ui/format'
 import { BodyIcon } from '../../ui/icons'
@@ -293,14 +293,23 @@ export function ExerciseList({ e }: { e: Training }) {
             key={x.slot.id}
             className="flex min-h-[52px] items-center gap-3 border-line border-b px-4 py-2.5 last:border-b-0"
           >
-            <span className="min-w-0 flex-1">{x.exercise.name}</span>
-            <span className="font-num text-ink-3 text-sub">
-              {x.sets} × {range(x.reps)}
-            </span>
-            {x.technique?.applies && (
-              <span className="flex h-[26px] items-center rounded-full bg-tech-soft px-2.5 font-semibold text-foot text-tech">
-                {TECHNIQUE_LABEL[x.technique.type]}
-              </span>
+            {x.kind === 'power' ? (
+              <>
+                <span className="min-w-0 flex-1">{POWER_NAME}</span>
+                <span className="font-num text-ink-3 text-sub">{x.complexes} complejos</span>
+              </>
+            ) : (
+              <>
+                <span className="min-w-0 flex-1">{x.exercise.name}</span>
+                <span className="font-num text-ink-3 text-sub">
+                  {x.sets} × {range(x.reps)}
+                </span>
+                {x.technique?.applies && (
+                  <span className="flex h-[26px] items-center rounded-full bg-tech-soft px-2.5 font-semibold text-foot text-tech">
+                    {TECHNIQUE_LABEL[x.technique.type]}
+                  </span>
+                )}
+              </>
             )}
           </li>
         ))}

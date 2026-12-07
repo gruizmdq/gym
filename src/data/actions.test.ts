@@ -27,6 +27,8 @@ const set = (
   unit: 'kg',
   reps: 12,
   tempoOk: true,
+  speedOk: null,
+  height: null,
   techniqueDone: false,
   techniqueReps: null,
   done: true,

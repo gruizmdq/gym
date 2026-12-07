@@ -2,13 +2,14 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { useMesocycles } from '../../data/queries'
 import { isoDate } from '../../domain/dates'
 import { currentMesocycle } from '../../domain/mesocycle'
-import { dayNotices, prescription, weekSummary } from '../../domain/prescription'
+import { dayNotices, POWER_NAME, weekSummary } from '../../domain/prescription'
 import { routine } from '../../routine/routine'
 import { range } from '../../ui/format'
+import { PowerCard } from '../exercise/PowerCard'
 import { PrescriptionCard } from '../exercise/PrescriptionCard'
 import { Segmented } from '../history/parts'
 import { exerciseById } from '../session/model'
-import { abbreviation, findDay, findPlan } from '../training/state'
+import { abbreviation, dayExercises, findDay, findPlan, itemSets } from '../training/state'
 
 const WEEKS = routine.mesocycle.weeks.length
 const FIRST_SIDE = { left: 'Va primero la izquierda.', right: 'Va primero la derecha.' } as const
@@ -72,11 +73,8 @@ export function RoutinePage() {
   const week = asked >= 1 && asked <= WEEKS ? asked : currentWeek
   const day = findDay(plan, dayKey)
   const summary = weekSummary(routine, week, mesocycle)
-  const slots = day.slots.map((slot) => ({
-    slot,
-    ...prescription(routine, slot, week, mesocycle),
-  }))
-  const totalSets = slots.reduce((t, s) => t + s.sets, 0)
+  const slots = dayExercises(routine, day, week, mesocycle)
+  const totalSets = slots.reduce((t, s) => t + itemSets(s), 0)
   const notices = dayNotices(day, week)
 
   const choose = (key: 'plan' | 'week', value: string) =>
@@ -189,6 +187,20 @@ export function RoutinePage() {
 
       <ol className="flex flex-col gap-4" aria-label={`Ejercicios de ${day.name}`}>
         {slots.map((s, i) => {
+          if (s.kind === 'power') {
+            return (
+              <li key={s.slot.id} className="flex flex-col gap-2">
+                <div className="flex items-baseline gap-2.5 px-1">
+                  <span className="font-num font-semibold text-ink-3 text-sub">{i + 1}</span>
+                  <div className="flex min-w-0 flex-col">
+                    <h3 className="font-semibold text-body">{POWER_NAME}</h3>
+                    <p className="text-foot text-ink-3">Complejo de contraste</p>
+                  </div>
+                </div>
+                <PowerCard slot={s.slot} complexes={s.complexes} parts={s.parts} />
+              </li>
+            )
+          }
           const alternatives = (s.slot.alternatives ?? []).map(
             (id) => exerciseById(routine, id).name,
           )

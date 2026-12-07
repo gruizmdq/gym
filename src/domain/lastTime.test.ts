@@ -27,6 +27,8 @@ function sets(sessionId: string, exerciseId: string, sig: string, reps: number[]
     unit: 'kg',
     reps: r,
     tempoOk: true,
+    speedOk: null,
+    height: null,
     techniqueDone: false,
     techniqueReps: null,
     done: true,

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildPowerRows,
   buildRows,
   completedSets,
   completesSet,
   convertWeight,
   type LoggedSet,
+  type PowerPartPrescribed,
   type Prescribed,
   volume,
 } from './sets'
@@ -32,6 +34,8 @@ function set(
     unit: 'kg',
     reps,
     tempoOk: true,
+    speedOk: null,
+    height: null,
     techniqueDone: false,
     techniqueReps: null,
     done: true,
@@ -126,6 +130,67 @@ describe('buildRows: unilateral', () => {
   })
 })
 
+describe('buildPowerRows', () => {
+  const clean: PowerPartPrescribed = { exerciseId: 'hang-clean', repsMin: 2, unit: 'kg', step: 2.5 }
+  const jump: PowerPartPrescribed = { exerciseId: 'box-jump', repsMin: 3, unit: 'kg', step: 2.5 }
+  const power = (
+    number: number,
+    weight: number | null,
+    reps: number,
+    extra: Partial<LoggedSet> = {},
+  ) => set(number, weight, reps, { tempoOk: null, speedOk: true, ...extra })
+  const today = (exerciseId: string, s: LoggedSet) => ({ ...s, exerciseId })
+  const view = (rows: ReturnType<typeof buildPowerRows>) =>
+    rows.map((r) => [r.number, r.exerciseId, r.weight, r.height, r.reps])
+
+  it('complex by complex: the first exercise and then the second', () => {
+    expect(
+      buildPowerRows(2, [clean, jump], [null, null], []).map((r) => [r.number, r.part]),
+    ).toEqual([
+      [1, 0],
+      [1, 1],
+      [2, 0],
+      [2, 1],
+    ])
+  })
+
+  it('each exercise prefills from its own last time: the jump height never lands in the clean', () => {
+    const previous = [
+      [power(1, 60, 3), power(2, 62.5, 2)],
+      [power(1, null, 3, { height: 60 }), power(2, null, 3, { height: 60 })],
+    ]
+    expect(view(buildPowerRows(2, [clean, jump], previous, []))).toEqual([
+      [1, 'hang-clean', 60, null, 3],
+      [1, 'box-jump', null, 60, 3],
+      [2, 'hang-clean', 62.5, null, 2],
+      [2, 'box-jump', null, 60, 3],
+    ])
+  })
+
+  it('no history: empty load, reps at the bottom, fast by default and no tempo', () => {
+    expect(buildPowerRows(1, [clean, jump], [null, null], [])[0]).toMatchObject({
+      weight: null,
+      height: null,
+      reps: 2,
+      speedOk: true,
+      tempoOk: null,
+      saved: false,
+    })
+  })
+
+  it('a load changed in an earlier complex today carries to the pending ones of that exercise', () => {
+    const previous = [[power(1, 60, 3), power(2, 60, 3)], null]
+    const saved = [
+      today('hang-clean', power(1, 65, 3)),
+      today('box-jump', power(1, null, 3, { height: 70 })),
+    ]
+    expect(view(buildPowerRows(2, [clean, jump], previous, saved)).slice(2)).toEqual([
+      [2, 'hang-clean', 65, null, 3],
+      [2, 'box-jump', null, 70, 3],
+    ])
+  })
+})
+
 describe('completesSet', () => {
   it('in unilateral exercises, the set is complete only with the second side', () => {
     const today = [set(1, 25, 13, { side: 'left' })]
@@ -176,6 +241,8 @@ describe('completedSets', () => {
     unit: 'kg' as const,
     reps: 10,
     tempoOk: true,
+    speedOk: null,
+    height: null,
     techniqueDone: false,
     techniqueReps: null,
     done,
@@ -191,6 +258,22 @@ describe('completedSets', () => {
         row('ext', 2, 'left'),
       ]),
     ).toBe(3)
+  })
+
+  it('a power complex counts once, only with both exercises done', () => {
+    const part = (exerciseId: string, number: number) => ({
+      ...row('power', number, null),
+      exerciseId,
+      tempoOk: null,
+    })
+    expect(
+      completedSets([
+        part('hang-clean', 1),
+        part('box-jump', 1),
+        part('hang-clean', 2),
+        row('press', 1, null),
+      ]),
+    ).toBe(2)
   })
 
   it('sets edited but not completed don’t count', () => {

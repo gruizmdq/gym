@@ -10,7 +10,7 @@ import { clock, range, shortDate } from '../../ui/format'
 import { Sheet } from '../../ui/Sheet'
 import { useNow } from '../../ui/useNow'
 import { findPlan, nextDay } from '../training/state'
-import { isPending, nextSlot, sessionDay, sessionSlots } from './model'
+import { isPending, nextSlot, type SessionSlot, sessionDay, sessionSlots, slotName } from './model'
 
 // While a session is open, the screen stays on (not while logging a past one).
 export function SessionLayout() {
@@ -38,7 +38,9 @@ export function SessionPage() {
   const week = weekSummary(routine, session.week, session.mesocycle)
   const total = slots.reduce((t, s) => t + (s.skipped ? 0 : s.sets), 0)
   const done = slots.reduce((t, s) => t + s.setsDone, 0)
-  const withTechnique = slots.filter((s) => s.technique?.applies && !s.skipped)
+  const withTechnique = slots.filter(
+    (s): s is SessionSlot => s.kind === 'hypertrophy' && !!s.technique?.applies && !s.skipped,
+  )
   const techniquesDone = withTechnique.filter((s) => s.saved.some((g) => g.done && g.techniqueDone))
   const missing = slots.filter((s) => s.setsDone === 0 && !s.skipped)
   const rest = session.rest ?? null
@@ -163,16 +165,21 @@ export function SessionPage() {
                   )}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="font-semibold text-body">{s.exercise.name}</span>
+                  <span className="font-semibold text-body">{slotName(s)}</span>
                   <span className="flex items-center gap-1.5">
                     {s.skipped ? (
                       <span className="text-foot text-ink-3">Salteado</span>
+                    ) : s.kind === 'power' ? (
+                      <span className="font-num text-foot text-ink-3">
+                        {s.sets} complejos ·{' '}
+                        {s.parts.map((p) => p.exercise.name.toLowerCase()).join(' + ')}
+                      </span>
                     ) : (
                       <span className="font-num text-foot text-ink-3">
                         {s.sets} × {range(s.reps)}
                       </span>
                     )}
-                    {!s.skipped && s.technique?.applies && (
+                    {!s.skipped && s.kind === 'hypertrophy' && s.technique?.applies && (
                       <span className="flex h-[22px] items-center rounded-full bg-tech-soft px-2 font-semibold text-[12px] text-tech">
                         {TECHNIQUE_LABEL[s.technique.type]}
                       </span>
@@ -218,7 +225,7 @@ export function SessionPage() {
                   {remaining > 0 ? 'Descanso' : 'Terminó el descanso'}
                 </span>
                 <span className="truncate text-foot text-ink-3">
-                  {upcoming ? `Sigue ${upcoming.exercise.name}` : 'Terminaste todos los ejercicios'}
+                  {upcoming ? `Sigue ${slotName(upcoming)}` : 'Terminaste todos los ejercicios'}
                 </span>
               </div>
               {remaining > 0 && (
@@ -250,7 +257,7 @@ export function SessionPage() {
         )}
         {target ? (
           <Link to={`exercise/${target.slot.id}`} className={button.primary}>
-            {target.setsDone > 0 ? 'Seguir con' : 'Ir a'} {target.exercise.name}
+            {target.setsDone > 0 ? 'Seguir con' : 'Ir a'} {slotName(target)}
           </Link>
         ) : (
           <button type="button" className={button.primary} onClick={() => setFinishing(true)}>
@@ -276,7 +283,7 @@ export function SessionPage() {
                 key={s.slot.id}
                 className="flex min-h-12 items-center gap-3 border-fill border-b px-4 last:border-b-0"
               >
-                <span className="flex-1">{s.exercise.name}</span>
+                <span className="flex-1">{slotName(s)}</span>
                 <span className="font-num text-foot text-ink-3">0 de {s.sets}</span>
               </li>
             ))}
@@ -292,7 +299,7 @@ export function SessionPage() {
         </div>
         {skipped.length > 0 && (
           <p className="text-center text-foot text-ink-3">
-            Salteaste {skipped.map((s) => s.exercise.name).join(', ')}.{' '}
+            Salteaste {skipped.map(slotName).join(', ')}.{' '}
             <button
               type="button"
               className="font-semibold text-accent"

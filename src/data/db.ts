@@ -149,6 +149,20 @@ db.version(6).stores({
   circumferences: 'date, pending',
 })
 
+// Power blocks: sets gain speed and height (null in the ones before). No new index; the
+// server's columns are null for them too, so nothing gets marked pending.
+db.version(7)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table('sets')
+      .toCollection()
+      .modify((s) => {
+        s.speedOk ??= null
+        s.height ??= null
+      }),
+  )
+
 db.on('populate', (tx) => {
   void seedInitialMesocycle(tx)
 })

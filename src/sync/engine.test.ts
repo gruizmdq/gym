@@ -95,6 +95,8 @@ function set(extra: Partial<SetRecord> = {}): SetRecord {
     unit: 'kg',
     reps: 12,
     tempoOk: true,
+    speedOk: null,
+    height: null,
     techniqueDone: false,
     techniqueReps: null,
     done: true,
@@ -237,6 +239,30 @@ describe('sync', () => {
 
     expect(await db.sessions.get(session().id)).toEqual({ ...session(), pending: 0 })
     expect(await db.sets.get(set().id)).toEqual({ ...set(), pending: 0 })
+  })
+
+  it('a power set comes back as one: no tempo, with its speed and its height', async () => {
+    const server = new FakeServer()
+    const jump = set({
+      id: '11111111-1111-1111-1111-111111111111:power:box-jump:1:-',
+      slotId: 'power',
+      exerciseId: 'box-jump',
+      signature: 'lower-a|box-jump|3-3|power|-',
+      weight: null,
+      reps: 3,
+      tempoOk: null,
+      speedOk: false,
+      height: 60,
+    })
+    await db.sets.add(jump)
+    await sync(server, USER)
+
+    db.close()
+    await Dexie.delete('gym')
+    await db.open()
+    await pullChanges(server)
+
+    expect(await db.sets.get(jump.id)).toEqual({ ...jump, pending: 0 })
   })
 
   // A new database seeds the first mesocycle. After reinstalling, that seed used to go up as the

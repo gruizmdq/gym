@@ -85,7 +85,7 @@ function buildServer(env: Env, props: Props, now: number): McpServer {
     {
       title: 'Rutina de una semana',
       description:
-        "The active plan's prescription for a week of the current mesocycle: sets, reps, RIR, rest, tempo, technique and notices per day. Defaults to the current week.",
+        "The active plan's prescription for a week of the current mesocycle: sets, reps, RIR, rest, tempo, technique and notices per day, plus power blocks (contrast complexes). Defaults to the current week.",
       inputSchema: z.object({
         week: z.number().int().min(1).max(routine.mesocycle.weeks.length).optional(),
       }),

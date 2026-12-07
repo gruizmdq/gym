@@ -18,10 +18,18 @@ const ExerciseSchema = z.strictObject({
   load: z.enum(['total', 'per-dumbbell', 'none']).default('total'),
   // Default step in kg. The actual unit and step are set per exercise in the app.
   increment: z.number().positive().optional(),
+  // Each set also logs a height in cm (the box of the box jumps).
+  height: z.boolean().default(false),
+})
+
+const RangeSchema = z.strictObject({
+  min: z.number().int().min(1),
+  max: z.number().int().min(1),
 })
 
 const SlotSchema = z.strictObject({
   id,
+  type: z.literal('hypertrophy').default('hypertrophy'),
   exercise: id,
   // The active exercise alternates by mesocycle: [odd, even, ...]. The first one is `exercise`.
   rotationByMesocycle: z.array(id).min(2).optional(),
@@ -34,6 +42,24 @@ const SlotSchema = z.strictObject({
   technique: z.enum(['rest-pause', 'drop-set', 'lengthened-partials']).optional(),
   firstSide: z.enum(['left', 'right']).optional(),
   alternatives: z.array(id).optional(),
+  note: z.string().min(1).optional(),
+  // The slot only exists from this mesocycle on (sets added later in the plan).
+  fromMesocycle: z.number().int().min(2).optional(),
+})
+
+// Power block (contrast complex): two exercises chained and logged as one block, for maximum
+// speed and always far from failure. No tempo, RIR or techniques; a slow rep ends the set.
+const PowerSlotSchema = z.strictObject({
+  id,
+  type: z.literal('power'),
+  complexes: z.number().int().min(1),
+  // Seconds. The timer ends at the minimum; the screen shows the range.
+  pairRest: RangeSchema.describe('Between the two exercises of a complex'),
+  rest: RangeSchema.describe('Between complexes'),
+  pair: z.tuple([
+    z.strictObject({ exercise: id, reps: RangeSchema }),
+    z.strictObject({ exercise: id, reps: RangeSchema }),
+  ]),
   note: z.string().min(1).optional(),
 })
 
@@ -49,7 +75,7 @@ const DaySchema = z.strictObject({
   focus: z.string().min(1),
   skippable: z.boolean().default(false),
   notices: z.array(NoticeSchema).optional(),
-  slots: z.array(SlotSchema).min(1),
+  slots: z.array(z.discriminatedUnion('type', [SlotSchema, PowerSlotSchema])).min(1),
 })
 
 const PlanSchema = z.strictObject({
@@ -107,11 +133,37 @@ export const RoutineSchema = z
 
         day.slots.forEach((slot, s) => {
           const path = ['plans', p, 'days', d, 'slots', s]
-          const ref = (field: string, value: string) => {
+          const ref = (field: string | number, value: string) => {
             if (!exercises.has(value)) {
               error([...path, field], `${day.key}.${slot.id}: exercise ${value} does not exist`)
             }
           }
+
+          if (slot.type === 'power') {
+            slot.pair.forEach((part, i) => {
+              ref('pair', part.exercise)
+              if (part.reps.min > part.reps.max) {
+                error(
+                  [...path, 'pair', i, 'reps'],
+                  `${day.key}.${slot.id}: reps min is greater than max`,
+                )
+              }
+              // A unilateral exercise would need sides inside the complex.
+              if (exercises.get(part.exercise)?.unilateral) {
+                error(
+                  [...path, 'pair', i],
+                  `${day.key}.${slot.id}: no unilateral exercise in a power block`,
+                )
+              }
+            })
+            for (const key of ['pairRest', 'rest'] as const) {
+              if (slot[key].min > slot[key].max) {
+                error([...path, key], `${day.key}.${slot.id}: ${key} min is greater than max`)
+              }
+            }
+            return
+          }
+
           ref('exercise', slot.exercise)
           for (const a of slot.alternatives ?? []) ref('alternatives', a)
           for (const r of slot.rotationByMesocycle ?? []) ref('rotationByMesocycle', r)
@@ -167,5 +219,8 @@ export type Routine = z.infer<typeof RoutineSchema>
 export type Exercise = Routine['exercises'][number]
 export type Plan = Routine['plans'][number]
 export type Day = Plan['days'][number]
-export type Slot = Day['slots'][number]
+// Any slot of a day: a hypertrophy one (`Slot`) or a power block.
+export type DaySlot = Day['slots'][number]
+export type Slot = Extract<DaySlot, { type: 'hypertrophy' }>
+export type PowerSlot = Extract<DaySlot, { type: 'power' }>
 export type Week = Routine['mesocycle']['weeks'][number]

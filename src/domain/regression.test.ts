@@ -41,6 +41,8 @@ function history(...specs: Spec[]): { sessions: PastSession[]; sets: PastSet[] }
         unit: spec.unit ?? 'kg',
         reps,
         tempoOk: true,
+        speedOk: null,
+        height: null,
         techniqueDone: !!spec.techniqueReps && j === spec.reps.length - 1,
         techniqueReps: spec.techniqueReps && j === spec.reps.length - 1 ? spec.techniqueReps : null,
         done: true,

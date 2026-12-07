@@ -8,7 +8,7 @@ import {
   restAlert,
   type ServerAlert,
 } from '../domain/restAlert'
-import { sessionSlots } from '../features/session/model'
+import { nextPowerPart, sessionSlots, slotName } from '../features/session/model'
 import { routine } from '../routine/routine'
 import {
   clearDelivered,
@@ -82,13 +82,17 @@ async function readInputs(): Promise<Inputs> {
   )
   return {
     session,
-    slots: slots.map((s) => ({
-      id: s.slot.id,
-      name: s.exercise.name,
-      sets: s.sets,
-      setsDone: s.setsDone,
-      skipped: s.skipped,
-    })),
+    slots: slots.map((s) => {
+      const next = s.kind === 'power' ? nextPowerPart(s) : null
+      return {
+        id: s.slot.id,
+        name: slotName(s),
+        sets: s.sets,
+        setsDone: s.setsDone,
+        skipped: s.skipped,
+        ...(next ? { part: { name: next.part.exercise.name, number: next.number } } : {}),
+      }
+    }),
   }
 }
 

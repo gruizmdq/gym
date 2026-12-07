@@ -24,6 +24,8 @@ function sets(
     unit: extra.unit ?? 'kg',
     reps: r,
     tempoOk: extra.noTempo !== i + 1,
+    speedOk: null,
+    height: null,
     techniqueDone: !!extra.techniqueReps && i === reps.length - 1,
     techniqueReps: extra.techniqueReps && i === reps.length - 1 ? extra.techniqueReps : null,
     done: true,

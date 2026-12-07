@@ -14,9 +14,9 @@ import {
 import type { IsoDate } from '../src/domain/dates'
 import { bestSet, exerciseContexts } from '../src/domain/history'
 import { newestFirst } from '../src/domain/lastTime'
-import { activeExercise, dayNotices, weekSummary } from '../src/domain/prescription'
-import { completedSets, volume } from '../src/domain/sets'
-import { buildTraining, dayExercises } from '../src/features/training/state'
+import { activeExercise, dayNotices, POWER_NAME, weekSummary } from '../src/domain/prescription'
+import { completedSets, isPowerSet, volume } from '../src/domain/sets'
+import { buildTraining, type DayItem, dayExercises } from '../src/features/training/state'
 import type { Exercise, Routine } from '../src/routine/schema'
 
 // What the MCP tools answer: the same domain the app uses, as JSON for Claude. Pure: the
@@ -43,7 +43,9 @@ function setView(s: SetRecord) {
     weight: s.weight,
     unit: s.unit,
     reps: s.reps,
-    tempoOk: s.tempoOk,
+    // A power set checks speed instead of tempo.
+    ...(isPowerSet(s) ? { speedOk: s.speedOk } : { tempoOk: s.tempoOk }),
+    ...(s.height !== null ? { heightCm: s.height } : {}),
     ...(s.techniqueDone ? { techniqueReps: s.techniqueReps } : {}),
   }
 }
@@ -121,21 +123,36 @@ export function routineReport(
       focus: day.focus,
       skippable: day.skippable,
       notices: dayNotices(day, number),
-      exercises: dayExercises(routine, day, number, t.meso.number).map((e) => ({
-        ...exerciseView(e.exercise),
-        sets: e.sets,
-        reps: e.reps,
-        rir: e.rir,
-        restSeconds: e.slot.rest,
-        tempo: e.slot.tempo,
-        ...(e.slot.pause ? { pause: e.slot.pause } : {}),
-        technique: e.technique,
-        unilateral: e.exercise.unilateral,
-        ...(e.slot.firstSide ? { firstSide: e.slot.firstSide } : {}),
-        alternatives: (e.slot.alternatives ?? []).map((id) => names.get(id) ?? id),
-        ...(e.slot.note ? { note: e.slot.note } : {}),
-      })),
+      exercises: dayExercises(routine, day, number, t.meso.number).map((e) => itemView(e, names)),
     })),
+  }
+}
+
+function itemView(e: DayItem, names: Map<string, string>) {
+  if (e.kind === 'power') {
+    return {
+      powerBlock: true,
+      name: POWER_NAME,
+      complexes: e.complexes,
+      pair: e.parts.map((p) => ({ ...exerciseView(p.exercise), reps: p.reps })),
+      pairRestSeconds: e.slot.pairRest,
+      restSeconds: e.slot.rest,
+      ...(e.slot.note ? { note: e.slot.note } : {}),
+    }
+  }
+  return {
+    ...exerciseView(e.exercise),
+    sets: e.sets,
+    reps: e.reps,
+    rir: e.rir,
+    restSeconds: e.slot.rest,
+    tempo: e.slot.tempo,
+    ...(e.slot.pause ? { pause: e.slot.pause } : {}),
+    technique: e.technique,
+    unilateral: e.exercise.unilateral,
+    ...(e.slot.firstSide ? { firstSide: e.slot.firstSide } : {}),
+    alternatives: (e.slot.alternatives ?? []).map((id) => names.get(id) ?? id),
+    ...(e.slot.note ? { note: e.slot.note } : {}),
   }
 }
 
@@ -148,7 +165,13 @@ export function exercisesReport(routine: Routine) {
     load: e.load,
     usedIn: routine.plans.flatMap((p) =>
       p.days
-        .filter((d) => d.slots.some((s) => s.exercise === e.id || s.alternatives?.includes(e.id)))
+        .filter((d) =>
+          d.slots.some((s) =>
+            s.type === 'power'
+              ? s.pair.some((p) => p.exercise === e.id)
+              : s.exercise === e.id || s.alternatives?.includes(e.id),
+          ),
+        )
         .map((d) => `${p.name} · ${d.name}`),
     ),
   }))
@@ -183,6 +206,7 @@ function sessionSummary(routine: Routine, session: Session, sets: SetRecord[]) {
     volumeKg: round(volumeKg),
     skipped: (session.skipped ?? []).map((slotId) => {
       const slot = day?.slots.find((s) => s.id === slotId)
+      if (slot?.type === 'power') return POWER_NAME
       const id = slot ? activeExercise(slot, session.mesocycle) : slotId
       return exercises.get(id)?.name ?? id
     }),
