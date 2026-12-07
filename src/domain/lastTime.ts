@@ -18,6 +18,15 @@ export function signature(
   ].join('|')
 }
 
+// An exercise of a power block has no tempo or technique: 'power' takes the tempo's place.
+export function powerSignature(
+  day: string,
+  exerciseId: string,
+  reps: { min: number; max: number },
+): string {
+  return signature(day, exerciseId, { reps, tempo: 'power' })
+}
+
 export function signatureTechnique(sig: string): string | null {
   const technique = sig.split('|')[4]
   return technique && technique !== '-' ? technique : null

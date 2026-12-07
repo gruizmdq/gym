@@ -32,6 +32,8 @@ const ms = (value: unknown) => Date.parse(String(value))
 const text = (value: unknown) => String(value)
 const num = (value: unknown) => Number(value)
 const numOrNull = (value: unknown) => (value === null || value === undefined ? null : Number(value))
+const boolOrNull = (value: unknown) =>
+  value === null || value === undefined ? null : Boolean(value)
 
 function sync(row: Syncable, userId: string): RemoteRow {
   return { user_id: userId, updated_at: iso(row.updatedAt) }
@@ -145,6 +147,8 @@ export const sets: TableDefinition<SetRecord> = {
     unit: r.unit,
     reps: r.reps,
     tempo_ok: r.tempoOk,
+    speed_ok: r.speedOk,
+    height: r.height,
     technique_done: r.techniqueDone,
     technique_reps: r.techniqueReps,
     done: r.done,
@@ -161,7 +165,9 @@ export const sets: TableDefinition<SetRecord> = {
     weight: numOrNull(r.weight),
     unit: text(r.unit) as SetRecord['unit'],
     reps: num(r.reps),
-    tempoOk: Boolean(r.tempo_ok),
+    tempoOk: boolOrNull(r.tempo_ok),
+    speedOk: boolOrNull(r.speed_ok),
+    height: numOrNull(r.height),
     techniqueDone: Boolean(r.technique_done),
     techniqueReps: numOrNull(r.technique_reps),
     done: Boolean(r.done),

@@ -1,4 +1,4 @@
-import type { Day, Exercise, Routine, Slot, Week } from '../routine/schema'
+import type { Day, DaySlot, Exercise, PowerSlot, Routine, Slot, Week } from '../routine/schema'
 
 export interface Rir {
   min: number
@@ -25,6 +25,9 @@ export const TECHNIQUE_LABEL = {
   'drop-set': 'DS',
   'lengthened-partials': 'PE',
 } as const
+
+// How a power block reads on screen.
+export const POWER_NAME = 'Potencia'
 
 export function weekOf(routine: Routine, weekNumber: number): Week {
   const week = routine.mesocycle.weeks[weekNumber - 1]
@@ -85,6 +88,39 @@ export function prescription(
     reps: slot.reps,
     rir: week.rir?.[exercise.category] ?? null,
     technique,
+  }
+}
+
+// The day's slots in a mesocycle: a slot with `fromMesocycle` shows up from that one on.
+export function daySlots(day: Day, mesocycle: number): DaySlot[] {
+  return day.slots.filter((s) => s.type === 'power' || mesocycle >= (s.fromMesocycle ?? 1))
+}
+
+export interface PowerPrescription {
+  complexes: number
+  parts: [PowerPart, PowerPart]
+}
+
+export interface PowerPart {
+  exercise: Exercise
+  reps: { min: number; max: number }
+}
+
+// A power block has no RIR or techniques. Deload: same loads, half the complexes, rounding up.
+export function powerPrescription(
+  routine: Routine,
+  slot: PowerSlot,
+  weekNumber: number,
+): PowerPrescription {
+  const part = (p: PowerSlot['pair'][number]): PowerPart => {
+    const exercise = routine.exercises.find((e) => e.id === p.exercise)
+    if (!exercise) throw new Error(`Exercise ${p.exercise} does not exist`)
+    return { exercise, reps: p.reps }
+  }
+  const week = weekOf(routine, weekNumber)
+  return {
+    complexes: week.deload ? Math.ceil(slot.complexes / 2) : slot.complexes,
+    parts: [part(slot.pair[0]), part(slot.pair[1])],
   }
 }
 

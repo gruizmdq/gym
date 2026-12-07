@@ -16,6 +16,8 @@ export interface AlertSlot {
   sets: number
   setsDone: number
   skipped: boolean
+  // In a power block: the exercise that follows inside it, and in which complex.
+  part?: { name: string; number: number }
 }
 
 export interface RestAlert {
@@ -34,6 +36,9 @@ function whatFollows(slots: AlertSlot[], slotId: string): string {
   const i = slots.findIndex((s) => s.id === slotId)
   const current = slots[i]
   if (current && pending(current)) {
+    if (current.part) {
+      return `Sigue ${current.part.name} · complejo ${current.part.number} de ${current.sets}`
+    }
     return `Sigue ${current.name} · serie ${current.setsDone + 1} de ${current.sets}`
   }
   const next = [...slots.slice(i + 1), ...slots.slice(0, Math.max(i, 0))].find(pending)

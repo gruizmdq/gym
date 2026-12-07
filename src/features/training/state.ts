@@ -1,9 +1,18 @@
 import type { Session } from '../../data/db'
 import type { IsoDate } from '../../domain/dates'
 import { currentMesocycle, type MesocycleRecord } from '../../domain/mesocycle'
-import { activeExercise, dayNotices, prescription, weekSummary } from '../../domain/prescription'
+import {
+  activeExercise,
+  dayNotices,
+  daySlots,
+  type PowerPrescription,
+  type Prescription,
+  powerPrescription,
+  prescription,
+  weekSummary,
+} from '../../domain/prescription'
 import { type RotationSession, rotationState, upNext } from '../../domain/rotation'
-import type { Day, Plan, Routine } from '../../routine/schema'
+import type { Day, Plan, PowerSlot, Routine, Slot } from '../../routine/schema'
 
 // Joins the domain with what is stored to build what Today, the session and Settings show.
 
@@ -32,14 +41,32 @@ export function nextDay(plan: Plan, day: Day): Day {
   return plan.days[(i + 1) % plan.days.length] ?? day
 }
 
-export function dayExercises(routine: Routine, day: Day, week: number, mesocycle: number) {
-  return day.slots.map((slot) => ({ slot, ...prescription(routine, slot, week, mesocycle) }))
+export type DayItem =
+  | ({ kind: 'hypertrophy'; slot: Slot } & Prescription)
+  | ({ kind: 'power'; slot: PowerSlot } & PowerPrescription)
+
+export function dayExercises(
+  routine: Routine,
+  day: Day,
+  week: number,
+  mesocycle: number,
+): DayItem[] {
+  return daySlots(day, mesocycle).map((slot) =>
+    slot.type === 'power'
+      ? { kind: 'power', slot, ...powerPrescription(routine, slot, week) }
+      : { kind: 'hypertrophy', slot, ...prescription(routine, slot, week, mesocycle) },
+  )
 }
+
+// A power block's complexes count as its sets.
+export const itemSets = (e: DayItem) => (e.kind === 'power' ? e.complexes : e.sets)
 
 // Which exercise is the main one that rotates by mesocycle, if the plan has one.
 function rotatingMain(routine: Routine, plan: Plan, mesocycle: number) {
   for (const day of plan.days) {
-    const slot = day.slots.find((s) => s.rotationByMesocycle)
+    const slot = day.slots.find(
+      (s): s is Slot => s.type === 'hypertrophy' && !!s.rotationByMesocycle,
+    )
     if (!slot) continue
     const id = activeExercise(slot, mesocycle)
     const exercise = routine.exercises.find((e) => e.id === id)
@@ -83,7 +110,7 @@ export function buildTraining(
     sessionInProgress: inProgress,
     week: weekSummary(routine, week, mesocycle),
     exercises,
-    totalSets: exercises.reduce((total, e) => total + e.sets, 0),
+    totalSets: exercises.reduce((total, e) => total + itemSets(e), 0),
     notices: dayNotices(day, week),
     rotation: rotationState(sequence, history).map((r) => ({
       ...r,

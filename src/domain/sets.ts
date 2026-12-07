@@ -13,11 +13,19 @@ export interface LoggedSet {
   weight: number | null
   unit: Unit
   reps: number
-  tempoOk: boolean
+  // null: a power set, which has no tempo but speed.
+  tempoOk: boolean | null
+  // Only in power sets: every rep came out explosive.
+  speedOk: boolean | null
+  // cm, only for exercises that log it (the box of the box jumps).
+  height: number | null
   techniqueDone: boolean
   techniqueReps: number | null
   done: boolean
 }
+
+// A set of a power block: it checks speed, not tempo.
+export const isPowerSet = (s: LoggedSet) => s.tempoOk === null
 
 export interface Row extends LoggedSet {
   // false: proposed value (prefilled), not touched yet.
@@ -101,6 +109,8 @@ export function buildRows(p: Prescribed, previous: LoggedSet[] | null, saved: Lo
         unit: p.unit,
         reps,
         tempoOk: true,
+        speedOk: null,
+        height: null,
         techniqueDone: false,
         techniqueReps: null,
         done: false,
@@ -111,7 +121,69 @@ export function buildRows(p: Prescribed, previous: LoggedSet[] | null, saved: Lo
   return rows
 }
 
-export function currentRow(rows: Row[]): Row | null {
+export interface PowerPartPrescribed {
+  exerciseId: string
+  repsMin: number
+  unit: Unit
+  step: number
+}
+
+export interface PowerRow extends Row {
+  // 0: the first exercise of the complex, 1: the second.
+  part: number
+  exerciseId: string
+}
+
+// Rows of a power block: each complex is the first exercise and then the second. Each part
+// prefills from its own last time; a value touched today in an earlier complex wins.
+export function buildPowerRows(
+  complexes: number,
+  parts: PowerPartPrescribed[],
+  previous: (LoggedSet[] | null)[],
+  saved: (LoggedSet & { exerciseId: string })[],
+): PowerRow[] {
+  const total = Math.max(complexes, ...saved.map((g) => g.number))
+  const rows: PowerRow[] = []
+
+  for (let number = 1; number <= total; number++) {
+    parts.forEach((p, part) => {
+      const own = saved.filter((g) => g.exerciseId === p.exerciseId)
+      const savedSet = own.find((g) => g.number === number)
+      if (savedSet) {
+        rows.push({ ...savedSet, part, exerciseId: p.exerciseId, saved: true })
+        return
+      }
+
+      const prevToday = own
+        .filter((g) => g.number < number)
+        .sort((a, b) => a.number - b.number)
+        .at(-1)
+      const last = previous[part]
+      const prev = last?.find((s) => s.number === number) ?? last?.at(-1)
+      const from = prevToday ?? prev
+
+      rows.push({
+        number,
+        side: null,
+        weight: from ? convertWeight(from.weight, from.unit, p.unit, p.step) : null,
+        unit: p.unit,
+        reps: prev?.reps ?? p.repsMin,
+        tempoOk: null,
+        speedOk: true,
+        height: from?.height ?? null,
+        techniqueDone: false,
+        techniqueReps: null,
+        done: false,
+        saved: false,
+        part,
+        exerciseId: p.exerciseId,
+      })
+    })
+  }
+  return rows
+}
+
+export function currentRow<R extends Row>(rows: R[]): R | null {
   return rows.find((r) => !r.done) ?? null
 }
 
@@ -128,15 +200,17 @@ export function volume(set: LoggedSet, load: Load): number {
   return kg * (load === 'per-dumbbell' ? 2 : 1) * set.reps
 }
 
-// Completed sets of a session: a unilateral one counts once, when both sides are done.
+// Completed sets of a session: a unilateral one counts once, when both sides are done, and a
+// power complex too, when both of its exercises are.
 export function completedSets(
   sets: (LoggedSet & { slotId: string; exerciseId: string })[],
 ): number {
-  const sides = new Map<string, Set<string>>()
+  const halves = new Map<string, Set<string>>()
   for (const s of sets) {
     if (!s.done) continue
-    const key = `${s.slotId}:${s.exerciseId}:${s.number}`
-    sides.set(key, (sides.get(key) ?? new Set()).add(s.side ?? '-'))
+    const power = isPowerSet(s)
+    const key = power ? `${s.slotId}:${s.number}` : `${s.slotId}:${s.exerciseId}:${s.number}`
+    halves.set(key, (halves.get(key) ?? new Set()).add(power ? s.exerciseId : (s.side ?? '-')))
   }
-  return [...sides.values()].filter((d) => d.has('-') || d.size === 2).length
+  return [...halves.values()].filter((d) => d.has('-') || d.size === 2).length
 }

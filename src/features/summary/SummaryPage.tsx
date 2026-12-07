@@ -10,7 +10,7 @@ import {
 } from '../../data/queries'
 import { progression, suggestsInWeek, type Verdict } from '../../domain/progression'
 import { regressed } from '../../domain/regression'
-import { type Side, volume } from '../../domain/sets'
+import { isPowerSet, type Side, volume } from '../../domain/sets'
 import { routine } from '../../routine/routine'
 import { button } from '../../ui/buttons'
 import { duration, formatNumber, longDate } from '../../ui/format'
@@ -19,6 +19,7 @@ import {
   type SessionSlot,
   sessionDay,
   sessionSlots,
+  slotName,
   unitLabel,
 } from '../session/model'
 
@@ -154,10 +155,14 @@ export function SummaryPage() {
 
   const day = sessionDay(routine, session)
   const slots = sessionSlots(routine, session, sets, settings)
-  const done = sets.filter((s) => s.done)
+  // Tempo is checked in hypertrophy sets; speed, in power ones.
+  const done = sets.filter((s) => s.done && !isPowerSet(s))
+  const powerDone = sets.filter((s) => s.done && isPowerSet(s))
   const total = slots.reduce((t, s) => t + (s.skipped ? 0 : s.sets), 0)
   const setsDone = slots.reduce((t, s) => t + s.setsDone, 0)
-  const withTechnique = slots.filter((s) => s.technique?.applies)
+  // Progression, regression and techniques are about hypertrophy slots.
+  const hypertrophy = slots.filter((s): s is SessionSlot => s.kind === 'hypertrophy')
+  const withTechnique = hypertrophy.filter((s) => s.technique?.applies)
   const techniques = withTechnique.filter((s) =>
     s.saved.some((g) => g.done && g.techniqueDone),
   ).length
@@ -169,7 +174,7 @@ export function SummaryPage() {
   const notDone = slots.filter((s) => s.setsDone === 0)
   // This session is next time's reference. After week 5 come the deload and the calibration
   // week, which don't progress: then there's nothing to suggest.
-  const worked = slots.filter((s) => s.setsDone > 0)
+  const worked = hypertrophy.filter((s) => s.setsDone > 0)
   const next = !suggestsInWeek(routine.mesocycle.weeks[session.week])
     ? []
     : worked.flatMap((s) =>
@@ -231,15 +236,24 @@ export function SummaryPage() {
           label="Cadencia ok"
           value={String(done.filter((s) => s.tempoOk).length)}
           unit={`de ${done.length}`}
-          {...(withTechnique.length
-            ? { note: `Técnicas ${techniques} de ${withTechnique.length}` }
+          {...(withTechnique.length || powerDone.length
+            ? {
+                note: [
+                  withTechnique.length ? `Técnicas ${techniques} de ${withTechnique.length}` : '',
+                  powerDone.length
+                    ? `Velocidad ${powerDone.filter((s) => s.speedOk).length} de ${powerDone.length}`
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              }
             : {})}
         />
       </dl>
 
       {notDone.length > 0 && (
         <p className="rounded-[14px] bg-surface px-3 py-2.5 text-ink-2 text-sub">
-          Quedaron sin hacer: {notDone.map((s) => s.exercise.name).join(', ')}.
+          Quedaron sin hacer: {notDone.map(slotName).join(', ')}.
         </p>
       )}
 

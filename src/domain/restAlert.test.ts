@@ -77,6 +77,18 @@ describe('restAlert: what follows', () => {
     expect(body(s, 'press')).toBe('Sigue Sillón de cuádriceps')
   })
 
+  it('inside a power block: the exercise that follows and its complex', () => {
+    const power: AlertSlot = {
+      id: 'power',
+      name: 'Potencia',
+      sets: 4,
+      setsDone: 1,
+      skipped: false,
+      part: { name: 'Saltos al cajón', number: 2 },
+    }
+    expect(body([power, ...slots], 'power')).toBe('Sigue Saltos al cajón · complejo 2 de 4')
+  })
+
   it('nothing left', () => {
     const all = slots.map((s) => ({ ...s, setsDone: s.sets }))
     expect(body(all, 'curl')).toBe('Terminaste todos los ejercicios')

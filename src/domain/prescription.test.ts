@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { RoutineSchema, type Slot } from '../routine/schema'
-import { activeExercise, dayNotices, prescription, weekSummary } from './prescription'
+import { type PowerSlot, RoutineSchema, type Slot } from '../routine/schema'
+import {
+  activeExercise,
+  dayNotices,
+  daySlots,
+  powerPrescription,
+  prescription,
+  weekSummary,
+} from './prescription'
 
 // Same weeks as the real routine; slots that represent each case in the table.
 const routine = RoutineSchema.parse({
@@ -13,6 +20,9 @@ const routine = RoutineSchema.parse({
     { id: 'standing-calf-raise', name: 'Gemelos', equipment: 'machine', category: 'isolation' },
     { id: 'fly', name: 'Fly', equipment: 'cable', category: 'isolation' },
     { id: 'curl', name: 'Curl', equipment: 'machine', category: 'isolation' },
+    { id: 'hang-clean', name: 'Cargada', equipment: 'barbell', category: 'compound' },
+    { id: 'box-jump', name: 'Saltos', equipment: 'bodyweight', category: 'compound' },
+    { id: 'adductor-machine', name: 'Aductores', equipment: 'machine', category: 'isolation' },
   ],
   plans: [
     {
@@ -25,6 +35,17 @@ const routine = RoutineSchema.parse({
           focus: 'Cuádriceps',
           notices: [{ weeks: [5], text: 'Test de banca' }],
           slots: [
+            {
+              id: 'power',
+              type: 'power',
+              complexes: 3,
+              pairRest: { min: 15, max: 30 },
+              rest: { min: 120, max: 180 },
+              pair: [
+                { exercise: 'hang-clean', reps: { min: 2, max: 3 } },
+                { exercise: 'box-jump', reps: { min: 3, max: 3 } },
+              ],
+            },
             {
               id: 'leg-press',
               exercise: 'leg-press',
@@ -76,6 +97,15 @@ const routine = RoutineSchema.parse({
               rest: 180,
               tempo: '2-1-1-0',
             },
+            {
+              id: 'adductors',
+              exercise: 'adductor-machine',
+              sets: 2,
+              reps: { min: 10, max: 15 },
+              rest: 75,
+              tempo: '2-1-1-0',
+              fromMesocycle: 2,
+            },
           ],
         },
       ],
@@ -118,7 +148,7 @@ const day = routine.plans[0]?.days[0]
 if (!day) throw new Error('Fixture without a day')
 
 function slot(id: string): Slot {
-  const s = day?.slots.find((x) => x.id === id)
+  const s = day?.slots.find((x): x is Slot => x.type === 'hypertrophy' && x.id === id)
   if (!s) throw new Error(`Fixture without slot ${id}`)
   return s
 }
@@ -195,6 +225,28 @@ describe('prescription', () => {
       exercise: { id: 'leverage-squat' },
       rir: { min: 1, max: 1 },
     })
+  })
+})
+
+describe('powerPrescription', () => {
+  const power = day.slots.find((s): s is PowerSlot => s.type === 'power')
+  if (!power) throw new Error('Fixture without a power block')
+
+  it.each([
+    ['a normal week: all the complexes', 3, 3],
+    ['deload: half the complexes, rounding up (3 → 2)', 6, 2],
+  ])('%s', (_case, week, complexes) => {
+    expect(powerPrescription(routine, power, week).complexes).toBe(complexes)
+  })
+})
+
+describe('daySlots', () => {
+  it.each([
+    [1, false],
+    [2, true],
+    [3, true],
+  ])('mesocycle %i: the slot from mesocycle 2 shows up = %s', (meso, shows) => {
+    expect(daySlots(day, meso).some((s) => s.id === 'adductors')).toBe(shows)
   })
 })
 

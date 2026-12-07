@@ -23,6 +23,8 @@ function set(weight: number, reps: number, extra: Partial<LoggedSet> = {}): Logg
     unit,
     reps,
     tempoOk: true,
+    speedOk: null,
+    height: null,
     techniqueDone: false,
     techniqueReps: null,
     done: true,

@@ -178,6 +178,8 @@ function toSetRecord(t: LogTarget, row: LoggedSet) {
     unit: row.unit,
     reps: row.reps,
     tempoOk: row.tempoOk,
+    speedOk: row.speedOk,
+    height: row.height,
     techniqueDone: row.techniqueDone,
     techniqueReps: row.techniqueReps,
     done: row.done,

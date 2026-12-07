@@ -56,6 +56,8 @@ function set(
     unit: 'kg',
     reps: 10,
     tempoOk: true,
+    speedOk: null,
+    height: null,
     techniqueDone: false,
     techniqueReps: null,
     done: true,
@@ -89,7 +91,9 @@ describe('routine of a week', () => {
   const day = (week: number, name: string) =>
     routineReport(routine, mesocycles, [], '2026-12-07', week)?.days.find((d) => d.day === name)
   const exercise = (week: number, name: string, id: string) =>
-    day(week, name)?.exercises.find((e) => e.id === id)
+    day(week, name)?.exercises.find(
+      (e): e is Extract<typeof e, { id: string }> => 'id' in e && e.id === id,
+    )
 
   it('the current week when none is asked for', () => {
     expect(routineReport(routine, mesocycles, [], '2026-12-21')?.week.week).toBe(3)

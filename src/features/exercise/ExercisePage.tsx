@@ -25,33 +25,23 @@ import { useKeyboardHeight } from '../../ui/device'
 import { clock, formatNumber, setsSummary, shortDate } from '../../ui/format'
 import { Stepper } from '../../ui/Stepper'
 import { useNow } from '../../ui/useNow'
-import { nextSlot, type SessionSlot, sessionDay, sessionSlots, unitLabel } from '../session/model'
+import {
+  nextSlot,
+  type SessionSlot,
+  sessionDay,
+  sessionSlots,
+  slotName,
+  unitLabel,
+} from '../session/model'
 import { AlternativesSheet, OptionsSheet } from './ExerciseSheets'
+import { PowerPage } from './PowerPage'
 import { PrescriptionCard } from './PrescriptionCard'
+import { CHECK, Icon, RestPanel } from './parts'
 
 const SIDE = { left: 'Izquierda', right: 'Derecha' } as const
 const SIDE_SHORT = { left: 'IZQ', right: 'DER' } as const
 
 const rowKey = (r: { number: number; side: string | null }) => `${r.number}:${r.side ?? '-'}`
-
-function Icon({ d, size = 24 }: { d: string; size?: number }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={d} />
-    </svg>
-  )
-}
-const CHECK = 'M20 6 9 17l-5-5'
 
 export function ExercisePage() {
   const { slotId } = useParams()
@@ -65,7 +55,11 @@ export function ExercisePage() {
       ? sessionSlots(routine, session, sessionSets, settings)
       : undefined
   const current = slots?.find((s) => s.slot.id === slotId)
-  const history = useExerciseSets(current?.options.map((o) => o.id) ?? [])
+  const history = useExerciseSets(
+    current?.kind === 'power'
+      ? current.parts.map((p) => p.exercise.id)
+      : (current?.options.map((o) => o.id) ?? []),
+  )
   const now = useNow(250)
   const keyboard = useKeyboardHeight()
   const [selection, setSelection] = useState<string | null>(null)
@@ -77,6 +71,19 @@ export function ExercisePage() {
   if (!session) return <Navigate to="/" replace />
   if (!slots || !history) return <div aria-busy="true" className="min-h-dvh bg-bg" />
   if (!current) return <Navigate to="/session" replace />
+  if (current.kind === 'power') {
+    return (
+      <PowerPage
+        session={session}
+        sessions={sessions}
+        slots={slots}
+        current={current}
+        history={history}
+        now={now}
+        keyboard={keyboard}
+      />
+    )
+  }
 
   const day = sessionDay(routine, session)
   const ref = lastTime(sessions, history, {
@@ -132,7 +139,7 @@ export function ExercisePage() {
   const resting = rest !== null && now < rest.endsAt
   const overtime = rest !== null && !resting ? now - rest.endsAt : null
   const mode = resting && !selection && !adjusting ? 'rest' : selected ? 'set' : 'done'
-  const position = day.slots.findIndex((s) => s.id === current.slot.id) + 1
+  const position = slots.findIndex((s) => s.slot.id === current.slot.id) + 1
 
   const complete = async (row: Row) => {
     if (row.done) {
@@ -179,7 +186,7 @@ export function ExercisePage() {
           {day.name}
         </Link>
         <span className="font-num font-semibold text-ink-2 text-sub">
-          {position} de {day.slots.length}
+          {position} de {slots.length}
         </span>
         <div className="flex">
           {current.options.length > 1 && (
@@ -343,7 +350,7 @@ export function ExercisePage() {
               pending
                 ? `Sigue: serie ${pending.number}${pending.side ? ` · ${SIDE[pending.side].toLowerCase()}` : ''}${pending.weight !== null ? ` · ${formatNumber(pending.weight)} × ${pending.reps}` : ''}`
                 : next
-                  ? `Sigue: ${next.exercise.name}`
+                  ? `Sigue: ${slotName(next)}`
                   : 'Terminaste todos los ejercicios'
             }
             onAdjust={pending ? () => setAdjusting(true) : null}
@@ -393,7 +400,7 @@ export function ExercisePage() {
             </button>
             {next ? (
               <Link to={`/session/exercise/${next.slot.id}`} className={button.primary}>
-                Siguiente: {next.exercise.name}
+                Siguiente: {slotName(next)}
               </Link>
             ) : (
               <Link to="/session" className={button.primary}>
@@ -616,7 +623,7 @@ function SetPanel({
   const tempoToggle = (
     <button
       type="button"
-      aria-pressed={row.tempoOk}
+      aria-pressed={row.tempoOk === true}
       onClick={() => onChange({ ...row, tempoOk: !row.tempoOk })}
       className={`flex items-center justify-center gap-2 rounded-xl font-semibold text-sub ${
         row.tempoOk
@@ -754,79 +761,6 @@ function SetPanel({
           {completeButton}
         </div>
       )}
-    </>
-  )
-}
-
-function RestPanel({
-  remaining,
-  total,
-  next,
-  onAdjust,
-  onAdd,
-  onSkip,
-}: {
-  remaining: number
-  total: number
-  next: string
-  onAdjust: (() => void) | null
-  onAdd: (ms: number) => void
-  onSkip: () => void
-}) {
-  // Rounded up: the timer doesn't show 0:00 while almost a second is still left.
-  const seconds = Math.ceil(remaining / 1000)
-  return (
-    <>
-      <div className="flex items-center justify-between">
-        <span className="font-semibold text-body">Descanso</span>
-        <span className="font-num text-foot text-ink-3">de {clock(total)}</span>
-      </div>
-      <div className="flex items-center justify-between gap-2">
-        <span
-          role="timer"
-          className="font-bold font-num text-[64px] text-accent leading-[68px] tracking-[-.02em]"
-        >
-          {clock(seconds * 1000)}
-        </span>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className="h-11 rounded-[14px] bg-fill px-4 font-semibold text-body"
-            onClick={() => onAdd(-15_000)}
-          >
-            −15 s
-          </button>
-          <button
-            type="button"
-            className="h-11 rounded-[14px] bg-fill px-4 font-semibold text-body"
-            onClick={() => onAdd(15_000)}
-          >
-            +15 s
-          </button>
-        </div>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-fill" aria-hidden="true">
-        <i
-          className="block h-full rounded-full bg-accent"
-          style={{ width: `${Math.min(100, (100 * remaining) / total)}%` }}
-        />
-      </div>
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate font-num text-ink-2 text-sub">{next}</span>
-        {onAdjust && (
-          <button
-            type="button"
-            className="h-9 shrink-0 px-1 font-semibold text-accent text-sub"
-            onClick={onAdjust}
-          >
-            Ajustar
-          </button>
-        )}
-      </div>
-      <button type="button" className={button.secondary} onClick={onSkip}>
-        <Icon size={18} d="m6 4 10 8-10 8ZM19 5v14" />
-        Saltar descanso
-      </button>
     </>
   )
 }
