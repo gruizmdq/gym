@@ -142,8 +142,9 @@ Actions · Biome · Vitest + Playwright (WebKit).
   - Una carga no pisa lo que ya hay (`on conflict do nothing`), salvo que Gonza lo pida.
 - **Desde la app de Claude:** el MCP remoto del Worker (`/mcp`) responde con el mismo dominio
   que la app (estado, rutina de la semana, sesiones, historial de un ejercicio, cuerpo).
-- `public.heartbeat()` existe solo para el cron semanal (`.github/workflows/heartbeat.yml`)
-  que evita la pausa del plan gratuito.
+- `public.heartbeat()` existe solo para el cron diario (`.github/workflows/heartbeat.yml`) que
+  evita la pausa del plan gratuito: escribe la hora en la única fila de `public.keepalive`
+  (una lectura sola no cuenta como actividad). Nadie más lee ni escribe esa tabla.
 
 ## Estructura
 ```
@@ -364,8 +365,9 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
 - **Los títulos no saltan entre pestañas:** `Page` reserva siempre la línea del
   antetítulo (`eyebrow`), aunque esté vacía.
 - **Wake Lock se libera al ocultarse la app:** volver a pedirlo en `visibilitychange`.
-- **Supabase gratis pausa el proyecto tras 7 días sin actividad.** Se reactiva desde el
-  dashboard; la app sigue andando sin conexión.
+- **Supabase gratis pausa el proyecto tras 7 días sin actividad de base.** Se reactiva desde
+  el dashboard (Restore project); la app sigue andando sin conexión. Ya pasó el 7/12/2026 con
+  el latido semanal de solo lectura: por eso ahora escribe y corre todos los días.
 - **La hoja de compartir solo abre dentro del toque:** `navigator.share` después de un `await`
   falla. El export arma el archivo con datos que ya están en memoria (`useExportData`).
 - **El service worker no sirve `index.html` en las rutas del Worker**
