@@ -35,7 +35,10 @@
     { "id": "triceps-pushdown", "name": "Tríceps pushdown", "equipment": "cable", "category": "isolation", "increment": 2.5 },
     { "id": "overhead-cable-triceps-extension", "name": "Tríceps overhead en polea", "equipment": "cable", "category": "isolation", "increment": 2.5 },
     { "id": "cable-crunch", "name": "Cable crunch", "equipment": "cable", "category": "isolation", "increment": 2.5 },
-    { "id": "ab-wheel", "name": "Ab wheel", "equipment": "bodyweight", "category": "isolation", "load": "none" }
+    { "id": "ab-wheel", "name": "Ab wheel", "equipment": "bodyweight", "category": "isolation", "load": "none" },
+    { "id": "adductor-machine", "name": "Aductores", "detail": "Máquina", "equipment": "machine", "category": "isolation", "increment": 2.5 },
+    { "id": "hang-clean", "name": "Cargada colgada", "detail": "Desde la rodilla", "equipment": "barbell", "category": "compound", "increment": 2.5 },
+    { "id": "box-jump", "name": "Saltos al cajón", "equipment": "bodyweight", "category": "compound", "load": "none", "height": true }
   ],
   "plans": [
     {
@@ -47,6 +50,15 @@
           "name": "Lower A",
           "focus": "Cuádriceps",
           "slots": [
+            {
+              "id": "power",
+              "type": "power",
+              "complexes": 4,
+              "pairRest": { "min": 15, "max": 30 },
+              "rest": { "min": 120, "max": 180 },
+              "pair": [{ "exercise": "hang-clean", "reps": { "min": 2, "max": 3 } }, { "exercise": "box-jump", "reps": { "min": 3, "max": 3 } }],
+              "note": "Después de calentar. Peso que se mueva explosivo: si una rep sale lenta, la serie termina ahí. Bajá del cajón caminando. Si al día siguiente la rodilla está peor, sacá los saltos o bajá la altura; si al día siguiente hay fútbol, salteá los saltos. Va antes de los gemelos para que la pantorrilla llegue fresca a los saltos."
+            },
             { "id": "calves", "exercise": "standing-calf-raise", "sets": 4, "reps": { "min": 8, "max": 12 }, "rest": 90, "tempo": "2-2-1-1", "pause": "Talón abajo al máximo, gemelo estirado (y apretón arriba)", "technique": "lengthened-partials" },
             {
               "id": "main",
@@ -63,6 +75,7 @@
             { "id": "leg-press", "exercise": "leg-press", "sets": 3, "reps": { "min": 10, "max": 12 }, "rest": 120, "tempo": "2-0-1-0", "technique": "rest-pause", "alternatives": ["hack-squat"] },
             { "id": "leg-curl", "exercise": "lying-leg-curl", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-0-1-0" },
             { "id": "leg-extension", "exercise": "leg-extension", "sets": 3, "reps": { "min": 12, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Abajo, rodilla bien flexionada", "technique": "drop-set", "note": "Rango completo abajo, sin patear arriba. Si molesta la rodilla, bajá el peso." },
+            { "id": "adductors", "exercise": "adductor-machine", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Piernas abiertas al máximo, sin molestia en la ingle", "note": "Desde el mesociclo 2 se suman 2 series al final del Día 5." },
             { "id": "triceps", "exercise": "triceps-pushdown", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-0-1-0" },
             { "id": "crunch", "exercise": "cable-crunch", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 60, "tempo": "2-0-1-1", "note": "Carga progresiva." }
           ]
@@ -141,7 +154,8 @@
               "firstSide": "right",
               "note": "Empezá con la derecha, el lado débil. Con la izquierda igualás las reps, sin hacer más."
             },
-            { "id": "calves", "exercise": "standing-calf-raise", "sets": 4, "reps": { "min": 10, "max": 12 }, "rest": 75, "tempo": "2-2-1-1", "pause": "Talón abajo al máximo, gemelo estirado (y apretón arriba)" }
+            { "id": "calves", "exercise": "standing-calf-raise", "sets": 4, "reps": { "min": 10, "max": 12 }, "rest": 75, "tempo": "2-2-1-1", "pause": "Talón abajo al máximo, gemelo estirado (y apretón arriba)" },
+            { "id": "adductors", "exercise": "adductor-machine", "sets": 2, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Piernas abiertas al máximo, sin molestia en la ingle", "fromMesocycle": 2, "note": "Las 2 series extra de aductores, desde el mesociclo 2." }
           ]
         }
       ]
@@ -155,6 +169,15 @@
           "name": "Lower A",
           "focus": "Cuádriceps",
           "slots": [
+            {
+              "id": "power",
+              "type": "power",
+              "complexes": 4,
+              "pairRest": { "min": 15, "max": 30 },
+              "rest": { "min": 120, "max": 180 },
+              "pair": [{ "exercise": "hang-clean", "reps": { "min": 2, "max": 3 } }, { "exercise": "box-jump", "reps": { "min": 3, "max": 3 } }],
+              "note": "Después de calentar. Peso que se mueva explosivo: si una rep sale lenta, la serie termina ahí. Bajá del cajón caminando. Si al día siguiente la rodilla está peor, sacá los saltos o bajá la altura; si al día siguiente hay fútbol, salteá los saltos. Va antes de los gemelos para que la pantorrilla llegue fresca a los saltos."
+            },
             { "id": "calves", "exercise": "standing-calf-raise", "sets": 4, "reps": { "min": 8, "max": 12 }, "rest": 90, "tempo": "2-2-1-1", "pause": "Talón abajo al máximo, gemelo estirado (y apretón arriba)", "technique": "lengthened-partials" },
             {
               "id": "main",
@@ -182,6 +205,7 @@
               "firstSide": "left",
               "note": "Empezá con la izquierda, el lado débil. Con la derecha igualás las reps, sin hacer más."
             },
+            { "id": "adductors", "exercise": "adductor-machine", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Piernas abiertas al máximo, sin molestia en la ingle", "note": "Desde el mesociclo 2 se suman 2 series al final de Lower B." },
             { "id": "triceps", "exercise": "triceps-pushdown", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-0-1-0" },
             { "id": "crunch", "exercise": "cable-crunch", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 60, "tempo": "2-0-1-1", "note": "Carga progresiva." }
           ]
@@ -223,7 +247,8 @@
             },
             { "id": "leg-extension", "exercise": "leg-extension", "sets": 2, "reps": { "min": 15, "max": 20 }, "rest": 60, "tempo": "2-0-1-0" },
             { "id": "triceps", "exercise": "overhead-cable-triceps-extension", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Codo flexionado detrás de la cabeza" },
-            { "id": "ab-wheel", "exercise": "ab-wheel", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 60, "tempo": "slow" }
+            { "id": "ab-wheel", "exercise": "ab-wheel", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 60, "tempo": "slow" },
+            { "id": "adductors", "exercise": "adductor-machine", "sets": 2, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Piernas abiertas al máximo, sin molestia en la ingle", "fromMesocycle": 2, "note": "Las 2 series extra de aductores, desde el mesociclo 2." }
           ]
         },
         {

@@ -205,6 +205,50 @@ describe('sets CSV', () => {
   })
 })
 
+describe('sets CSV: power block', () => {
+  const power = (exerciseId: string, number: number, extra: Partial<LoggedSet> = {}) =>
+    set('s', 'power', exerciseId, {
+      number,
+      signature: `lower-a|${exerciseId}|2-3|power|-`,
+      tempoOk: null,
+      speedOk: true,
+      ...extra,
+    })
+
+  it('complex by complex, each in the order of its pair; the block goes before the next slot', () => {
+    const sets = [
+      set('s', 'calves', 'standing-calf-raise'),
+      power('box-jump', 2, { weight: null, height: 60 }),
+      power('hang-clean', 2),
+      power('box-jump', 1, { weight: null, height: 60 }),
+      power('hang-clean', 1),
+    ]
+    const result = rows(setsCsv(routine, [session('s', '2026-12-07', 'lower-a')], sets))
+    expect(result.map((r) => [r[6], r[7]])).toEqual([
+      ['hang-clean', '1'],
+      ['box-jump', '1'],
+      ['hang-clean', '2'],
+      ['box-jump', '2'],
+      ['standing-calf-raise', '1'],
+    ])
+  })
+
+  it('speed instead of tempo, and the jump height in its own column', () => {
+    const sets = [
+      power('hang-clean', 1, { speedOk: false }),
+      power('box-jump', 1, { weight: null, height: 60 }),
+      set('s', 'calves', 'standing-calf-raise'),
+    ]
+    const result = rows(setsCsv(routine, [session('s', '2026-12-07', 'lower-a')], sets))
+    const columns = ['Peso', 'Altura (cm)', 'Cadencia ok', 'Velocidad ok'].map(column)
+    expect(result.map((r) => columns.map((c) => r[c]))).toEqual([
+      ['100', '', '', 'no'],
+      ['', '60', '', 'sí'],
+      ['100', '', 'sí', ''],
+    ])
+  })
+})
+
 describe('JSON backup', () => {
   const data = {
     routines: [{ version: 'abc', content: {}, seenAt: 1, updatedAt: 1, pending: 0 }],
