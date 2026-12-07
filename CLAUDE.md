@@ -57,6 +57,8 @@ pará y preguntá.
 - **Peso con dos decimales (rama `body-weights`):** pesajes, promedios y cambio con hasta dos
   decimales, stepper de a 0,05, rango 5 sem / 3 meses / Todo en los dos gráficos y la lista de
   todos los pesajes (`/body/weights`). Sin tablas nuevas.
+- **Unidad en plena sesión (rama `exercise-unit`):** la unidad se toca debajo del peso, en el
+  panel, y cambiarla pasa las series de hoy de ese ejercicio a la unidad nueva.
 
 ## Plan por fases
 | Fase | Contenido | Lista cuando |
@@ -290,9 +292,11 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
   - El segundo lado iguala las reps del primero, sin hacer más.
   - El descanso arranca al completar el segundo lado.
 - **Cargas:**
-  - Unidad por ejercicio: kg (default), lb o ladrillos. Se cambia desde el ejercicio.
+  - Unidad por ejercicio: kg (default), lb o ladrillos. Se cambia desde el ejercicio: tocando
+    la unidad debajo del peso, en el panel, o en "···".
   - Cada serie guarda el valor y la unidad con la que se anotó: cambiar la unidad no
-    reescribe el pasado.
+    reescribe sesiones anteriores. Las series de la sesión en curso de ese ejercicio (hechas
+    o no) pasan a la unidad nueva con el mismo número.
   - lb se convierte a kg para comparar y para el volumen. Los ladrillos solo se comparan
     con ladrillos y no suman al volumen en kg.
   - El incremento mínimo va en la unidad del ejercicio (en ladrillos, 1).
