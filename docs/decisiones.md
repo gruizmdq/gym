@@ -195,6 +195,13 @@ Formato: **decisión** · por qué · alternativa descartada · costo de reverti
 | 97 | **El latido corre todos los días y escribe una fila (`public.keepalive`), en vez de un `select now()` semanal** (reemplaza la 47) | El proyecto se pausó igual el 7/12/2026. Supabase mira la "actividad de la base de los usuarios" de la última semana y dice que unas pocas consultas por día suelen alcanzar; una lectura que no toca ninguna tabla no contaba. Además GitHub atrasa los cron: entre dos corridas semanales pasaron 7 días y 2 horas. | Dos veces por semana (poco margen con los atrasos); el plan pago. | barato |
 | 98 | **`heartbeat()` es `security definer` y lo puede llamar la clave publicable** | Así el cron no necesita ningún secreto. Lo único que puede hacer es mover la hora de esa fila. | Un secreto en GitHub con la clave `secret`: más superficie para el mismo efecto. | barato |
 
+## Unidad en plena sesión (07/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 99 | **La unidad se cambia también tocándola debajo del peso, en el panel de la serie** (abre las opciones del ejercicio) | Decisión de Gonza. En la primera sesión no encontró el cambio de unidad, que estaba solo en "···", y anotó en kg un tríceps en lb. El panel es donde está anotando. | El encabezado de la columna; dejarlo en "···" más visible. | barato |
+| 100 | **Cambiar la unidad pasa a la unidad nueva todas las series de hoy de ese ejercicio, hechas o no, con el mismo número** (acota la 23 a sesiones anteriores) | Decisión de Gonza. Es la misma máquina en la misma sesión: si la unidad cambia, la que estaba era la equivocada, y el número ya se había leído de la máquina. Antes, una serie ya tocada quedaba en kg aunque la pantalla dijera lb. | Solo las pendientes; convertir el peso. | barato |
+
 ## Pendiente
 - **Fase 8, probar en el iPhone** (el secreto `VAPID_PRIVATE_KEY` ya está cargado): activar en
   Ajustes, bloquear el teléfono durante un descanso, +15 s, Saltar, la app a la vista, el
