@@ -1,10 +1,12 @@
 name: Supabase heartbeat
 
-# Supabase's free plan pauses the project after 7 days without activity (for example, on
-# vacation). Once a week the database is touched with a function that reads no data.
+# Supabase's free plan pauses a project without "user database activity" for a week (for
+# example, on vacation). Every day the heartbeat writes a row in public.keepalive. Once a week
+# wasn't enough: a read-only `select now()` didn't count, and GitHub can delay a scheduled run
+# by hours, so the gap went past 7 days.
 on:
   schedule:
-    - cron: "17 12 * * 1" # Monday 9:17 in Argentina
+    - cron: "17 12 * * *" # every day, 9:17 in Argentina
   workflow_dispatch:
 
 jobs:
