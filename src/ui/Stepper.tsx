@@ -24,6 +24,7 @@ export function Stepper({
   unit,
   label,
   decimals = true,
+  onUnit,
 }: {
   value: number | null
   onChange: (value: number | null) => void
@@ -31,6 +32,8 @@ export function Stepper({
   unit: string
   label: string
   decimals?: boolean
+  // With it, the unit under the number is a button.
+  onUnit?: () => void
 }) {
   const id = useId()
   const [text, setText] = useState(value === null ? '' : formatNumber(value))
@@ -85,7 +88,33 @@ export function Stepper({
           aria-label={label}
           className="w-full bg-transparent text-center font-bold font-num text-[30px] leading-[34px] tracking-[-.01em] outline-none placeholder:text-line-strong"
         />
-        <span className="font-semibold text-[12px] text-ink-3 leading-[14px]">{unit}</span>
+        {onUnit ? (
+          // A button inside the label doesn't focus the input. The negative margin keeps the
+          // layout of the plain text while making the target taller.
+          <button
+            type="button"
+            onClick={onUnit}
+            aria-label={`Cambiar la unidad: ${unit}`}
+            className="-my-1.5 flex h-[26px] items-center gap-0.5 self-stretch justify-center font-semibold text-[12px] text-accent leading-[14px]"
+          >
+            {unit}
+            <svg
+              viewBox="0 0 24 24"
+              width={12}
+              height={12}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        ) : (
+          <span className="font-semibold text-[12px] text-ink-3 leading-[14px]">{unit}</span>
+        )}
       </label>
       <button
         type="button"

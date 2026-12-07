@@ -102,7 +102,11 @@ export function ExercisePage() {
   const selected = (selection ? rows.find((r) => rowKey(r) === selection) : null) ?? pending
   // The panel's set is edited locally and saved in the background: several quick taps on +
   // don't overwrite each other while waiting for the database.
-  const inPanel = draft && selected && rowKey(draft) === rowKey(selected) ? draft : selected
+  // A draft from before a unit change is dropped: saving it would put back the old unit.
+  const inPanel =
+    draft && selected && rowKey(draft) === rowKey(selected) && draft.unit === selected.unit
+      ? draft
+      : selected
   const previousOf = (r: Row) =>
     ref.primary?.sets.find((s) => s.number === r.number && s.side === r.side) ??
     ref.primary?.sets.filter((s) => s.side === r.side).at(-1)
@@ -360,6 +364,7 @@ export function ExercisePage() {
               void saveRow(target, r)
             }}
             onComplete={(r) => void complete(r)}
+            onUnit={() => setSheet('options')}
           />
         )}
 
@@ -584,6 +589,7 @@ function SetPanel({
   overtime,
   onChange,
   onComplete,
+  onUnit,
 }: {
   row: Row
   current: SessionSlot
@@ -592,6 +598,7 @@ function SetPanel({
   overtime: number | null
   onChange: (r: Row) => void
   onComplete: (r: Row) => void
+  onUnit: () => void
 }) {
   const noLoad = current.exercise.load === 'none'
   const isLast = row.number === current.sets
@@ -671,6 +678,7 @@ function SetPanel({
             step={current.step}
             unit={`${unitLabel(current)} · ±${formatNumber(current.step)}`}
             label="Peso"
+            onUnit={onUnit}
           />
         )}
         <Stepper
