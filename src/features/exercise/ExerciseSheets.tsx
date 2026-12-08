@@ -108,6 +108,9 @@ export function OptionsSheet({
           <span className="flex-1">Saltear este ejercicio hoy</span>
         </button>
       </div>
+      <button type="button" className={button.neutral} onClick={onClose}>
+        Listo
+      </button>
     </Sheet>
   )
 }

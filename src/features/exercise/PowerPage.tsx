@@ -379,6 +379,9 @@ export function PowerPage({
             <span className="flex-1">Saltear este bloque hoy</span>
           </button>
         </div>
+        <button type="button" className={button.neutral} onClick={() => setOptions(false)}>
+          Listo
+        </button>
       </Sheet>
     </div>
   )
