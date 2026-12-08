@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { configureExercise } from './actions'
-import { db, type SetRecord } from './db'
+import { completeRow, configureExercise, saveRow } from './actions'
+import { db, type Session, type SetRecord } from './db'
 
 beforeEach(async () => {
   db.close()
@@ -71,5 +71,50 @@ describe('changing the unit of an exercise', () => {
       ['earlier', 'triceps-pushdown', 'kg', 0],
       ['today', 'leg-press', 'kg', 0],
     ])
+  })
+})
+
+describe('a skipped exercise', () => {
+  const session: Session = {
+    id: 'today',
+    plan: '5d',
+    day: 'lower-a',
+    date: '2026-12-08',
+    status: 'in-progress',
+    mesocycle: 1,
+    week: 1,
+    routineVersion: 'abc',
+    startedAt: 1,
+    sortOrder: 1,
+    skipped: ['triceps', 'crunch'],
+    rest: null,
+    updatedAt: 1,
+    pending: 0,
+  }
+  const target = {
+    sessionId: 'today',
+    slotId: 'triceps',
+    exerciseId: 'triceps-pushdown',
+    signature: 'sig',
+  }
+
+  it('comes back when one of its sets is completed, and its rest starts', async () => {
+    await db.sessions.add(session)
+
+    await completeRow(target, set('today', 'triceps-pushdown', 1, { done: false }), 90)
+
+    expect(await db.sessions.get('today')).toMatchObject({
+      skipped: ['crunch'],
+      rest: { slotId: 'triceps' },
+      pending: 1,
+    })
+  })
+
+  it('stays skipped while a set is only touched, not completed', async () => {
+    await db.sessions.add(session)
+
+    await saveRow(target, set('today', 'triceps-pushdown', 1, { done: false, weight: 180 }))
+
+    expect((await db.sessions.get('today'))?.skipped).toEqual(['triceps', 'crunch'])
   })
 })
