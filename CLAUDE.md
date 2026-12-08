@@ -63,6 +63,9 @@ pará y preguntá.
   (complejo de contraste) al inicio de Lower A, con su pantalla en la sesión, y aductores en
   Lower A (más 2 series desde el mesociclo 2 en Día 5 o Lower B). Dexie v7 y la migración
   `20261207010000_power_sets.sql`, ya aplicada en el proyecto real (07/12/2026).
+- **Hojas y salteo (rama `sheets-and-skip`):** las opciones del ejercicio y del bloque se cierran
+  con "Listo" y la carga tardía con "Volver", y un ejercicio salteado se retoma desde "···" o
+  completando una serie.
 
 ## Plan por fases
 | Fase | Contenido | Lista cuando |
@@ -268,6 +271,8 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
   - Solo series efectivas: las de aproximación no se anotan.
   - Terminar con ejercicios pendientes cuenta como hecha para la rotación; los que faltaron
     quedan como salteados. Una sesión recién empezada se puede descartar.
+  - Un ejercicio salteado se retoma con "Retomar este ejercicio" en "···" o al completar una
+    de sus series. Tocar una serie sin completarla no lo retoma.
   - En la app, el fin del descanso es solo visual: el panel cambia de color y cuenta el
     tiempo de más. Además puede llegar un push (abajo).
 - **Aviso de fin de descanso (push):**
@@ -413,6 +418,8 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
   principal de 56 pt.
 - **Toda operación async tiene indicador visible.** Para cargar, skeletons, nunca
   spinners. El estado vacío lleva una acción; el estado de error lleva "Reintentar".
+- **Cada hoja tiene un botón para cerrarla** ("Listo", "Volver" o la X): en el iPhone un toque
+  afuera no la cierra.
 - **Pantallas anchas (la Mac):** la app es una columna de `max-w-app` (402 px, el ancho del
   iPhone 17) centrada, sin pantallas aparte.
   - Todo lo `fixed` se acota a la columna: `mx-auto max-w-app` si va de borde a borde,
