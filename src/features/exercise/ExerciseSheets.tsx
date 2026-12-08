@@ -1,4 +1,4 @@
-import { chooseExercise, configureExercise, skipExercise } from '../../data/actions'
+import { chooseExercise, configureExercise, resumeExercise, skipExercise } from '../../data/actions'
 import type { Session, SetRecord } from '../../data/db'
 import { lastTime, signature } from '../../domain/lastTime'
 import type { Unit } from '../../domain/sets'
@@ -96,17 +96,30 @@ export function OptionsSheet({
             <span className="flex-1">Cambiar ejercicio</span>
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => {
-            void skipExercise(sessionId, current.slot.id)
-            onClose()
-            onSkipped()
-          }}
-          className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left"
-        >
-          <span className="flex-1">Saltear este ejercicio hoy</span>
-        </button>
+        {current.skipped ? (
+          <button
+            type="button"
+            onClick={() => {
+              void resumeExercise(sessionId, current.slot.id)
+              onClose()
+            }}
+            className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left"
+          >
+            <span className="flex-1">Retomar este ejercicio</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              void skipExercise(sessionId, current.slot.id)
+              onClose()
+              onSkipped()
+            }}
+            className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left"
+          >
+            <span className="flex-1">Saltear este ejercicio hoy</span>
+          </button>
+        )}
       </div>
       <button type="button" className={button.neutral} onClick={onClose}>
         Listo
