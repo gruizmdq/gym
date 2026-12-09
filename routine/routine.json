@@ -44,6 +44,7 @@
     {
       "id": "5d",
       "name": "5 días",
+      "weekdays": ["lower-a", "upper-a", null, "lower-b", "upper-b", null, "day-5"],
       "days": [
         {
           "key": "lower-a",
@@ -163,6 +164,7 @@
     {
       "id": "4d",
       "name": "4 días",
+      "weekdays": ["lower-a", "upper-a", null, "lower-b", "upper-b", null, null],
       "days": [
         {
           "key": "lower-a",

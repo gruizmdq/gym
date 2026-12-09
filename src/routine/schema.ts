@@ -81,6 +81,9 @@ const DaySchema = z.strictObject({
 const PlanSchema = z.strictObject({
   id,
   name: z.string().min(1),
+  // Nominal week, Monday to Sunday: the day that goes on each weekday, or null for a rest day.
+  // Only a guide shown on Today: the rotation doesn't depend on the weekday.
+  weekdays: z.array(id.nullable()).length(7),
   days: z.array(DaySchema).min(1),
 })
 
@@ -122,6 +125,14 @@ export const RoutineSchema = z
     }
 
     routine.plans.forEach((plan, p) => {
+      // Today draws the week in place of the rotation: same days, same order.
+      if (plan.weekdays.filter((k) => k !== null).join() !== plan.days.map((d) => d.key).join()) {
+        error(
+          ['plans', p, 'weekdays'],
+          `${plan.id}: weekdays must list every day of the plan once, in rotation order`,
+        )
+      }
+
       for (const r of duplicates(plan.days.map((d) => d.key))) {
         error(['plans', p, 'days'], `Duplicate day in ${plan.id}: ${r}`)
       }
