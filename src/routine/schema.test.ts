@@ -29,6 +29,7 @@ function base() {
       {
         id: '5d',
         name: '5 días',
+        weekdays: ['lower-a', null, null, null, null, null, null],
         days: [
           {
             key: 'lower-a',
@@ -73,6 +74,12 @@ function base() {
 }
 
 type Fixture = ReturnType<typeof base>
+
+function plan(r: Fixture) {
+  const p = r.plans[0]
+  if (!p) throw new Error('The fixture has no plan')
+  return p
+}
 
 function slots(r: Fixture) {
   const day = r.plans[0]?.days[0]
@@ -182,6 +189,20 @@ describe('RoutineSchema', () => {
       'unilateral exercise in a power block',
       (r) => slots(r).unshift(power('leg-press', 'unilateral-leg-extension')),
       'lower-a.power: no unilateral exercise in a power block',
+    ],
+    [
+      'a day missing from the week',
+      (r) => (plan(r).weekdays = [null, null, null, null, null, null, null]),
+      '5d: weekdays must list every day of the plan once, in rotation order',
+    ],
+    [
+      'week in another order than the rotation',
+      (r) => {
+        const p = plan(r)
+        p.days.push({ key: 'upper-a', name: 'Upper A', focus: 'Torso', slots: slots(r) })
+        p.weekdays = ['upper-a', null, 'lower-a', null, null, null, null]
+      },
+      '5d: weekdays must list every day of the plan once, in rotation order',
     ],
     ['malformed tempo', (r) => (slot(r, 0).tempo = '2-1-1'), 'Format 2-1-1-0'],
     ['field with a typo', (r) => (slot(r, 0).set = 3), 'set'],

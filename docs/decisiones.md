@@ -223,6 +223,13 @@ Formato: **decisión** · por qué · alternativa descartada · costo de reverti
 | 110 | **Las opciones del ejercicio y del bloque de potencia llevan un botón "Listo"; "Cargar una sesión pasada", uno "Volver"** | En el iPhone no se podían cerrar: no tenían botón y un toque afuera no cierra las hojas (decisión 76). En las opciones, la única salida era saltear el ejercicio. Decisión de Gonza. En la carga tardía es "Volver", como en las otras hojas con una acción principal: "Listo" al lado de "Empezar a cargar" se lee como confirmar. | Cerrar con un toque afuera también en el iPhone: cambia la 76 para todas las hojas. | barato |
 | 111 | **Un ejercicio salteado se retoma al completar una de sus series, o con "Retomar este ejercicio" en "···"** | Decisión de Gonza. Antes quedaba "Salteado" aunque se anotaran series, y solo se deshacía con "Retomarlos" en la hoja de Terminar, todos juntos. Tocar una serie sin completarla no lo retoma. | Solo al completar una serie; solo con el botón. | barato |
 
+## Días de descanso en Hoy (08/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 112 | **La tira de la rotación muestra la semana nominal: 7 días, con el día de la semana arriba de cada sesión y los descansos en columnas angostas** | Decisión de Gonza: saber si mañana toca descanso. Mañana es lo que sigue a la última sesión hecha en la tira. Como la semana arranca el lunes con Lower A, el orden de los días es el de la rotación. No marca cuál es hoy: si se desfasa de la semana, chocaría con "Te toca". | Solo el día de la semana sobre los 5 círculos; una línea "Mañana descansás", calculada por día de la semana o relativa a la sesión anterior (lógica de fechas en el dominio). | barato |
+| 113 | **La semana nominal es un dato de cada plan en `routine.json` (`weekdays`), copiado del PDF** | Como los días y los avisos de cada plan, va en la rutina y no en el código. El schema exige que liste los días del plan en el orden de la rotación: si no, la tira no coincidiría con la rotación. Cambia la versión de la rutina, que no se usa para comparar sesiones. | Una constante en la pantalla; deducir los descansos de la rotación. | barato |
+
 ## Pendiente
 - **Fase 8, probar en el iPhone** (el secreto `VAPID_PRIVATE_KEY` ya está cargado): activar en
   Ajustes, bloquear el teléfono durante un descanso, +15 s, Saltar, la app a la vista, el

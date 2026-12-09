@@ -28,6 +28,7 @@ const routine = RoutineSchema.parse({
     {
       id: '5d',
       name: '5 días',
+      weekdays: ['lower-a', null, null, null, null, null, null],
       days: [
         {
           key: 'lower-a',
