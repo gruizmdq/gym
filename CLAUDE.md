@@ -66,6 +66,8 @@ pará y preguntá.
 - **Hojas y salteo (rama `sheets-and-skip`):** las opciones del ejercicio y del bloque se cierran
   con "Listo" y la carga tardía con "Volver", y un ejercicio salteado se retoma desde "···" o
   completando una serie.
+- **Días de descanso en Hoy (rama `rest-days`):** la tira de la rotación muestra la semana
+  nominal del plan, de lunes a domingo, con los descansos y el día de la semana de cada sesión.
 
 ## Plan por fases
 | Fase | Contenido | Lista cuando |
@@ -209,12 +211,19 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
   Cada plan lista sus días completos, **sin herencia**. Los días tienen una clave
   compartida entre planes (`lower-a`). Los avisos por semana (test de banca) son datos
   del día, no código. Un slot es de hipertrofia (el default) o de potencia
-  (`"type": "power"`), y puede arrancar en un mesociclo (`fromMesocycle`).
+  (`"type": "power"`), y puede arrancar en un mesociclo (`fromMesocycle`). Cada plan tiene su
+  semana nominal (`weekdays`, de lunes a domingo, `null` es descanso), con sus días en el
+  orden de la rotación.
 
 ## Reglas de dominio
 - **Rotación:** "hoy toca" es la sesión siguiente a la última completada (por fecha), en la secuencia
   del plan activo, sin importar el día de la semana. **Solo el Día 5 se puede saltear**
   (botón "Saltear Día 5"); los demás no.
+- **Semana nominal:** la del PDF. 5 días: Lower A el lunes, Upper A el martes, Lower B el
+  jueves, Upper B el viernes y Día 5 el domingo; miércoles y sábado, descanso. 4 días: igual,
+  con el domingo también de descanso. Es solo una guía: en Hoy, la tira de la rotación tiene
+  los 7 días, con el día de la semana arriba de cada sesión y los descansos en columnas
+  angostas que no se tocan. No marca cuál es hoy y no cambia la rotación.
 - **Cambio de plan (5d ↔ 4d):** solo al empezar un mesociclo, hasta la primera sesión de
   ese mesociclo. La rotación sigue desde el último día hecho; si ese día no existe en el
   plan nuevo (Día 5 → 4d), arranca en Lower A.
