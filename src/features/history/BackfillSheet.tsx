@@ -161,6 +161,9 @@ export function BackfillSheet({ open, onClose }: { open: boolean; onClose: () =>
           </button>
         </>
       )}
+      <button type="button" className={button.neutral} onClick={onClose}>
+        Volver
+      </button>
     </Sheet>
   )
 }

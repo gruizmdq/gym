@@ -216,6 +216,13 @@ Formato: **decisión** · por qué · alternativa descartada · costo de reverti
 | 108 | **Un complejo cuenta como una serie, recién con los dos ejercicios hechos** | Como una serie unilateral: el progreso de la sesión y el resumen hablan de complejos. | Contar cada ejercicio como una serie. | barato |
 | 109 | **Aductores en máquina, 3×10-15 en Lower A de los dos planes; desde el mesociclo 2, 2 series más al final de Día 5 (5 días) o de Lower B (4 días)** | SPEC; decisión de Gonza de sumarlo junto con el bloque. `fromMesocycle` en el slot: el día lista el slot y la app lo muestra desde ese mesociclo. Incremento 2,5 kg. | Un día distinto por mesociclo en `routine.json`. | barato |
 
+## Hojas y ejercicios salteados (08/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 110 | **Las opciones del ejercicio y del bloque de potencia llevan un botón "Listo"; "Cargar una sesión pasada", uno "Volver"** | En el iPhone no se podían cerrar: no tenían botón y un toque afuera no cierra las hojas (decisión 76). En las opciones, la única salida era saltear el ejercicio. Decisión de Gonza. En la carga tardía es "Volver", como en las otras hojas con una acción principal: "Listo" al lado de "Empezar a cargar" se lee como confirmar. | Cerrar con un toque afuera también en el iPhone: cambia la 76 para todas las hojas. | barato |
+| 111 | **Un ejercicio salteado se retoma al completar una de sus series, o con "Retomar este ejercicio" en "···"** | Decisión de Gonza. Antes quedaba "Salteado" aunque se anotaran series, y solo se deshacía con "Retomarlos" en la hoja de Terminar, todos juntos. Tocar una serie sin completarla no lo retoma. | Solo al completar una serie; solo con el botón. | barato |
+
 ## Pendiente
 - **Fase 8, probar en el iPhone** (el secreto `VAPID_PRIVATE_KEY` ya está cargado): activar en
   Ajustes, bloquear el teléfono durante un descanso, +15 s, Saltar, la app a la vista, el

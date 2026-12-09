@@ -199,7 +199,7 @@ export async function saveRows(t: LogTarget, rows: LoggedSet[]): Promise<void> {
 }
 
 // Completing a row saves it and, if it closes the set (on unilaterals, with the second side),
-// starts the slot's rest.
+// starts the slot's rest. If the slot was skipped, it takes it back.
 export async function completeRow(
   t: LogTarget,
   row: LoggedSet,
@@ -207,12 +207,15 @@ export async function completeRow(
 ): Promise<void> {
   await db.transaction('rw', db.sets, db.sessions, async () => {
     await db.sets.put(toSetRecord(t, { ...row, done: true }))
+    const changes: Partial<Session> = {}
+    const skipped = (await db.sessions.get(t.sessionId))?.skipped ?? []
+    if (skipped.includes(t.slotId)) changes.skipped = skipped.filter((x) => x !== t.slotId)
     if (restSeconds !== null) {
       const total = restSeconds * 1000
-      await db.sessions.update(t.sessionId, {
-        rest: { slotId: t.slotId, endsAt: Date.now() + total, total },
-        ...stamp(),
-      })
+      changes.rest = { slotId: t.slotId, endsAt: Date.now() + total, total }
+    }
+    if (Object.keys(changes).length > 0) {
+      await db.sessions.update(t.sessionId, { ...changes, ...stamp() })
     }
   })
   scheduleSync()

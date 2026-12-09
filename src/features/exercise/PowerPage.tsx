@@ -5,6 +5,7 @@ import {
   completeRow,
   endRest,
   type LogTarget,
+  resumeExercise,
   saveRow,
   skipExercise,
 } from '../../data/actions'
@@ -367,18 +368,34 @@ export function PowerPage({
         description="Opciones de este bloque"
       >
         <div className="overflow-hidden rounded-2xl bg-surface-2">
-          <button
-            type="button"
-            onClick={() => {
-              void skipExercise(session.id, current.slot.id)
-              setOptions(false)
-              navigate(next ? `/session/exercise/${next.slot.id}` : '/session')
-            }}
-            className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left"
-          >
-            <span className="flex-1">Saltear este bloque hoy</span>
-          </button>
+          {current.skipped ? (
+            <button
+              type="button"
+              onClick={() => {
+                void resumeExercise(session.id, current.slot.id)
+                setOptions(false)
+              }}
+              className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left"
+            >
+              <span className="flex-1">Retomar este bloque</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                void skipExercise(session.id, current.slot.id)
+                setOptions(false)
+                navigate(next ? `/session/exercise/${next.slot.id}` : '/session')
+              }}
+              className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left"
+            >
+              <span className="flex-1">Saltear este bloque hoy</span>
+            </button>
+          )}
         </div>
+        <button type="button" className={button.neutral} onClick={() => setOptions(false)}>
+          Listo
+        </button>
       </Sheet>
     </div>
   )
