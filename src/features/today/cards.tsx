@@ -79,6 +79,9 @@ export function NewMesocycleCard({ e }: { e: Training }) {
   )
 }
 
+// The plan's nominal week starts on Monday. Only a guide: the rotation doesn't depend on the weekday.
+const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
+
 export function UpNextCard({ e }: { e: Training }) {
   const { day, meso } = e
   return (
@@ -102,44 +105,73 @@ export function UpNextCard({ e }: { e: Training }) {
 
       <ol
         className="grid gap-1.5"
-        style={{ gridTemplateColumns: `repeat(${e.rotation.length}, minmax(0, 1fr))` }}
+        style={{
+          // A rest day only carries its weekday: a narrow column.
+          gridTemplateColumns: e.plan.weekdays
+            .map((k) => (k ? 'minmax(0, 1fr)' : '24px'))
+            .join(' '),
+        }}
         aria-label="Rotación del plan"
       >
-        {e.rotation.map(({ day: d, state }) => (
-          <li key={d.key}>
-            {/* Each day opens its full routine. */}
-            <Link
-              to={`/routine/${d.key}`}
-              className={`flex min-h-11 flex-col items-center gap-1.5 rounded-[14px] pt-2 pb-1.5 font-semibold text-caption ${
-                state === 'up-next' ? 'bg-accent-soft text-accent-ink' : 'text-ink-3'
-              }`}
-            >
-              <span
-                className={`flex size-[30px] items-center justify-center rounded-full font-bold text-[12px] ${
-                  state === 'up-next'
-                    ? 'bg-accent text-white'
-                    : state === 'done'
-                      ? 'bg-ink text-white'
-                      : state === 'skipped'
-                        ? 'border-[1.5px] border-line-strong border-dashed text-ink-3'
-                        : 'bg-fill text-ink-2'
+        {WEEKDAYS.map((weekday, i) => {
+          const item = e.rotation.find((r) => r.day.key === e.plan.weekdays[i])
+          if (!item) {
+            return (
+              <li
+                key={weekday}
+                className="flex flex-col items-center gap-1.5 pt-2 text-caption text-ink-3"
+              >
+                <span aria-hidden="true" className="capitalize">
+                  {weekday.slice(0, 3)}
+                </span>
+                <span aria-hidden="true" className="flex h-[30px] items-center">
+                  <span className="h-0.5 w-2.5 rounded-full bg-line-strong" />
+                </span>
+                <span className="sr-only">{weekday}, descanso</span>
+              </li>
+            )
+          }
+          const { day: d, state } = item
+          return (
+            <li key={weekday}>
+              {/* Each day opens its full routine. */}
+              <Link
+                to={`/routine/${d.key}`}
+                className={`flex min-h-11 flex-col items-center gap-1.5 rounded-[14px] pt-2 pb-1.5 font-semibold text-caption ${
+                  state === 'up-next' ? 'bg-accent-soft text-accent-ink' : 'text-ink-3'
                 }`}
               >
-                {state === 'done' ? tick : abbreviation(d)}
-              </span>
-              {d.name}
-              <span className="sr-only">
-                {state === 'done'
-                  ? ', hecho'
-                  : state === 'skipped'
-                    ? ', salteado'
-                    : state === 'up-next'
-                      ? ', toca hoy'
-                      : ''}
-              </span>
-            </Link>
-          </li>
-        ))}
+                <span aria-hidden="true" className="font-normal capitalize">
+                  {weekday.slice(0, 3)}
+                </span>
+                <span
+                  className={`flex size-[30px] items-center justify-center rounded-full font-bold text-[12px] ${
+                    state === 'up-next'
+                      ? 'bg-accent text-white'
+                      : state === 'done'
+                        ? 'bg-ink text-white'
+                        : state === 'skipped'
+                          ? 'border-[1.5px] border-line-strong border-dashed text-ink-3'
+                          : 'bg-fill text-ink-2'
+                  }`}
+                >
+                  {state === 'done' ? tick : abbreviation(d)}
+                </span>
+                {d.name}
+                <span className="sr-only">
+                  , {weekday}
+                  {state === 'done'
+                    ? ', hecho'
+                    : state === 'skipped'
+                      ? ', salteado'
+                      : state === 'up-next'
+                        ? ', toca hoy'
+                        : ''}
+                </span>
+              </Link>
+            </li>
+          )
+        })}
       </ol>
       <Link
         to={`/routine/${day.key}`}
