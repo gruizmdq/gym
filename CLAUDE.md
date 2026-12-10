@@ -68,6 +68,9 @@ pará y preguntá.
   completando una serie.
 - **Días de descanso en Hoy (rama `rest-days`):** la tira de la rotación muestra la semana
   nominal del plan, de lunes a domingo, con los descansos y el día de la semana de cada sesión.
+- **Sentadilla belt (rama `belt-squat`):** reemplaza a la prensa en Lower B de los dos planes,
+  con prensa y hack como alternativas. Las 3 series del 10/12 anotadas como Prensa pasan a la
+  belt por SQL, con la versión nueva ya en el teléfono.
 
 ## Plan por fases
 | Fase | Contenido | Lista cuando |
@@ -242,6 +245,8 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
 - **Técnicas** (RP, DS, PE): solo en la última serie y solo donde el slot la indica.
 - **Principal de Lower A:** alterna péndulo (mesociclos impares) y sentadilla de palanca
   (pares). La prensa queda fija.
+- **Lower B:** sentadilla belt fija, en lugar de la prensa del PDF. Prensa y hack quedan como
+  alternativas.
 - **Firma de prescripción** = clave de día + ejercicio realmente usado + rango de reps +
   cadencia + técnica del slot (en un bloque de potencia, `power` en lugar de la cadencia y sin
   técnica). Unilateral es parte del ejercicio: la extensión unilateral

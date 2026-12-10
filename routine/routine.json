@@ -7,6 +7,7 @@
     { "id": "leverage-squat", "name": "Sentadilla de palanca", "equipment": "machine", "category": "compound", "increment": 5 },
     { "id": "leg-press", "name": "Prensa", "detail": "Pies en posición media", "equipment": "machine", "category": "compound", "increment": 5 },
     { "id": "hack-squat", "name": "Hack", "detail": "Pies arriba en la plataforma", "equipment": "machine", "category": "compound", "increment": 5 },
+    { "id": "belt-squat", "name": "Sentadilla belt", "equipment": "machine", "category": "compound", "increment": 5 },
     { "id": "rdl", "name": "RDL", "detail": "Peso muerto rumano", "equipment": "barbell", "category": "compound", "increment": 2.5 },
     { "id": "lying-leg-curl", "name": "Curl femoral acostado", "equipment": "machine", "category": "isolation", "increment": 2.5 },
     { "id": "seated-leg-curl", "name": "Curl femoral sentado", "equipment": "machine", "category": "isolation", "increment": 2.5 },
@@ -103,7 +104,7 @@
           "slots": [
             { "id": "calves", "exercise": "leg-press-calf-raise", "sets": 4, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-2-1-1", "pause": "Tobillo flexionado al máximo hacia vos, pantorrilla estirada (y apretón al empujar)", "note": "Rodilla extendida." },
             { "id": "rdl", "exercise": "rdl", "sets": 3, "reps": { "min": 6, "max": 10 }, "rest": 180, "tempo": "2-1-1-0", "pause": "Barra bajo las rodillas, isquios estirados, espalda neutra", "note": "Straps si hace falta." },
-            { "id": "leg-press", "exercise": "leg-press", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 120, "tempo": "2-0-1-0", "alternatives": ["hack-squat"], "note": "Sin técnicas: viene después del RDL." },
+            { "id": "belt-squat", "exercise": "belt-squat", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 120, "tempo": "2-0-1-0", "alternatives": ["leg-press", "hack-squat"], "note": "Sin técnicas: viene después del RDL." },
             { "id": "leg-curl", "exercise": "seated-leg-curl", "sets": 4, "reps": { "min": 10, "max": 12 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Adelante, pierna casi extendida", "technique": "rest-pause" },
             { "id": "leg-extension", "exercise": "leg-extension", "sets": 2, "reps": { "min": 15, "max": 20 }, "rest": 60, "tempo": "2-0-1-0" },
             { "id": "triceps", "exercise": "overhead-cable-triceps-extension", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Codo flexionado detrás de la cabeza" },
@@ -234,7 +235,7 @@
           "slots": [
             { "id": "calves", "exercise": "leg-press-calf-raise", "sets": 4, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-2-1-1", "pause": "Tobillo flexionado al máximo hacia vos, pantorrilla estirada (y apretón al empujar)", "note": "Rodilla extendida." },
             { "id": "rdl", "exercise": "rdl", "sets": 3, "reps": { "min": 6, "max": 10 }, "rest": 180, "tempo": "2-1-1-0", "pause": "Barra bajo las rodillas, isquios estirados, espalda neutra", "note": "Straps si hace falta." },
-            { "id": "leg-press", "exercise": "leg-press", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 120, "tempo": "2-0-1-0", "alternatives": ["hack-squat"], "note": "Sin técnicas: viene después del RDL." },
+            { "id": "belt-squat", "exercise": "belt-squat", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 120, "tempo": "2-0-1-0", "alternatives": ["leg-press", "hack-squat"], "note": "Sin técnicas: viene después del RDL." },
             { "id": "leg-curl", "exercise": "seated-leg-curl", "sets": 3, "reps": { "min": 10, "max": 12 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Adelante, pierna casi extendida", "technique": "rest-pause" },
             {
               "id": "unilateral-leg-curl",

@@ -230,6 +230,13 @@ Formato: **decisión** · por qué · alternativa descartada · costo de reverti
 | 112 | **La tira de la rotación muestra la semana nominal: 7 días, con el día de la semana arriba de cada sesión y los descansos en columnas angostas** | Decisión de Gonza: saber si mañana toca descanso. Mañana es lo que sigue a la última sesión hecha en la tira. Como la semana arranca el lunes con Lower A, el orden de los días es el de la rotación. No marca cuál es hoy: si se desfasa de la semana, chocaría con "Te toca". | Solo el día de la semana sobre los 5 círculos; una línea "Mañana descansás", calculada por día de la semana o relativa a la sesión anterior (lógica de fechas en el dominio). | barato |
 | 113 | **La semana nominal es un dato de cada plan en `routine.json` (`weekdays`), copiado del PDF** | Como los días y los avisos de cada plan, va en la rutina y no en el código. El schema exige que liste los días del plan en el orden de la rotación: si no, la tira no coincidiría con la rotación. Cambia la versión de la rutina, que no se usa para comparar sesiones. | Una constante en la pantalla; deducir los descansos de la rotación. | barato |
 
+## Sentadilla belt en Lower B (10/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 114 | **En Lower B, la sentadilla belt reemplaza a la prensa, en los dos planes, con la misma prescripción (3×10-15, sin técnicas); prensa y hack quedan como alternativas** | Decisión de Gonza: la hizo en lugar de la prensa el 10/12 y la quiere fija. Es un ejercicio nuevo del catálogo (`belt-squat`), con su propio historial: la prensa de Lower A no se mezcla. El slot pasa a llamarse `belt-squat`. Se aparta del PDF. | Anotarla como alternativa de la prensa en cada sesión. Solo en el plan de 5 días. | barato |
+| 115 | **Las 3 series del 10/12 anotadas como Prensa pasan a Sentadilla belt por SQL** (ejercicio, slot y firma), recién con la versión nueva en el teléfono | Decisión de Gonza. Si no, la prensa hereda 200 kg de belt y la próxima Lower B arranca sin vez anterior. Antes de la versión nueva, la app no conoce el ejercicio. | Dejarlas como Prensa. | barato |
+
 ## Pendiente
 - **Fase 8, probar en el iPhone** (el secreto `VAPID_PRIVATE_KEY` ya está cargado): activar en
   Ajustes, bloquear el teléfono durante un descanso, +15 s, Saltar, la app a la vista, el

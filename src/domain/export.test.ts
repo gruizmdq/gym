@@ -161,13 +161,13 @@ describe('sets CSV', () => {
   it('the weight and unit as they were logged: no load, lb and bricks', () => {
     const sets = [
       set('s', 'calves', 'leg-press-calf-raise', { weight: 7, unit: 'bricks' }),
-      set('s', 'leg-press', 'leg-press', { weight: 300, unit: 'lb' }),
+      set('s', 'belt-squat', 'belt-squat', { weight: 300, unit: 'lb' }),
       set('s', 'ab-wheel', 'ab-wheel', { weight: null }),
     ]
     const result = rows(setsCsv(routine, [session('s', '2026-12-09', 'lower-b')], sets))
     expect(result.map((r) => [r[6], r[column('Peso')], r[column('Unidad')]])).toEqual([
       ['leg-press-calf-raise', '7', 'ladrillos'],
-      ['leg-press', '300', 'lb'],
+      ['belt-squat', '300', 'lb'],
       ['ab-wheel', '', ''],
     ])
   })
