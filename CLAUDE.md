@@ -71,6 +71,9 @@ pará y preguntá.
 - **Sentadilla belt (rama `belt-squat`):** reemplaza a la prensa en Lower B de los dos planes,
   con prensa y hack como alternativas. Las 3 series del 10/12 anotadas como Prensa pasan a la
   belt por SQL, con la versión nueva ya en el teléfono.
+- **Resumen con su versión (rama `summary-routine-version`):** el resumen de una sesión arma sus
+  slots con el día de la versión de la rutina con que se hizo, y la Lower B del 10/12 pasa por
+  SQL a la versión de la belt.
 
 ## Plan por fases
 | Fase | Contenido | Lista cuando |
@@ -154,6 +157,8 @@ Actions · Biome · Vitest + Playwright (WebKit).
     asigna `seq`) y `user_id` explícito (por SQL no hay `auth.uid()`).
   - Nada de `delete`: el pull no ve filas borradas. Se borra con `deleted_at = now()`.
   - Una carga no pisa lo que ya hay (`on conflict do nothing`), salvo que Gonza lo pida.
+  - Si cambia el slot de una serie, la sesión pasa a una versión de la rutina que tenga ese slot
+    (`routine_version`): el resumen arma los slots con esa versión.
 - **Desde la app de Claude:** el MCP remoto del Worker (`/mcp`) responde con el mismo dominio
   que la app (estado, rutina de la semana, sesiones, historial de un ejercicio, cuerpo).
 - `public.heartbeat()` existe solo para el cron diario (`.github/workflows/heartbeat.yml`) que
@@ -210,7 +215,11 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
   `src/routine/schema.test.ts` la valida: si no valida, no hay deploy. Para editarla:
   cambiá el JSON y corré `npm run test`; el error dice qué día, slot y campo fallan.
   La versión es el hash del contenido. Al abrir, la app guarda la versión en
-  `routines` (local y Supabase); cada sesión guarda con qué versión se hizo.
+  `routines` (local y Supabase); cada sesión guarda con qué versión se hizo. El resumen de una
+  sesión toma de esa versión solo el día (sus slots), validado con el schema de hoy de un día; el
+  catálogo, las semanas y los nombres son los de la rutina actual. Sin esa versión, o si su día
+  no valida, usa la actual: un campo nuevo obligatorio en un día o un slot deja a las sesiones
+  viejas con la rutina actual.
   Cada plan lista sus días completos, **sin herencia**. Los días tienen una clave
   compartida entre planes (`lower-a`). Los avisos por semana (test de banca) son datos
   del día, no código. Un slot es de hipertrofia (el default) o de potencia

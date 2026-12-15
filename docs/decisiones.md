@@ -237,6 +237,13 @@ Formato: **decisión** · por qué · alternativa descartada · costo de reverti
 | 114 | **En Lower B, la sentadilla belt reemplaza a la prensa, en los dos planes, con la misma prescripción (3×10-15, sin técnicas); prensa y hack quedan como alternativas** | Decisión de Gonza: la hizo en lugar de la prensa el 10/12 y la quiere fija. Es un ejercicio nuevo del catálogo (`belt-squat`), con su propio historial: la prensa de Lower A no se mezcla. El slot pasa a llamarse `belt-squat`. Se aparta del PDF. | Anotarla como alternativa de la prensa en cada sesión. Solo en el plan de 5 días. | barato |
 | 115 | **Las 3 series del 10/12 anotadas como Prensa pasan a Sentadilla belt por SQL** (ejercicio, slot y firma), recién con la versión nueva en el teléfono | Decisión de Gonza. Si no, la prensa hereda 200 kg de belt y la próxima Lower B arranca sin vez anterior. Antes de la versión nueva, la app no conoce el ejercicio. | Dejarlas como Prensa. | barato |
 
+## Resumen de una sesión con su versión de la rutina (14/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 117 | **El resumen de una sesión arma sus slots con el día de la versión de la rutina con que se hizo; el catálogo, las semanas y los nombres son los de la actual.** Sin esa versión en el teléfono, o si su día no valida con el schema de hoy, usa la actual | Decisión de Gonza. Con la rutina actual, cada cambio esconde series de las sesiones viejas y marca como pendientes slots que ese día no existían: el resumen del 07/12 ya mostraba la potencia y los aductores sin hacer, y con los abdominales en Upper perdía el crunch. Solo el día, porque la versión del 07/12 no tiene `weekdays`, que se agregó después, y entera no valida. Los ids del catálogo son estables y las semanas no cambiaron entre versiones. El historial, el CSV y el MCP leen las series directo y no pierden nada; siguen con la rutina actual. | La versión entera validada con el schema actual: no arregla el 07/12. La versión entera con un schema de lectura más permisivo: hay que mantener dos schemas. | barato |
+| 118 | **La Lower B del 10/12 pasa por SQL de la versión `2becf36fe3a6` a `d39554a175dd`**, y una carga por SQL que cambia el slot de una serie mueve también la versión de su sesión | Decisión de Gonza. Sus series ya son de la belt (115), que su versión no tiene: con esa versión, el resumen escondería la belt y mostraría la prensa sin hacer. | Que el resumen use la rutina actual si la versión no tiene el slot de alguna serie. Dejarla así. | barato |
+
 ## Pendiente
 - **Fase 8, probar en el iPhone** (el secreto `VAPID_PRIVATE_KEY` ya está cargado): activar en
   Ajustes, bloquear el teléfono durante un descanso, +15 s, Saltar, la app a la vista, el
