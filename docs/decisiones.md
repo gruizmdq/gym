@@ -237,6 +237,19 @@ Formato: **decisión** · por qué · alternativa descartada · costo de reverti
 | 114 | **En Lower B, la sentadilla belt reemplaza a la prensa, en los dos planes, con la misma prescripción (3×10-15, sin técnicas); prensa y hack quedan como alternativas** | Decisión de Gonza: la hizo en lugar de la prensa el 10/12 y la quiere fija. Es un ejercicio nuevo del catálogo (`belt-squat`), con su propio historial: la prensa de Lower A no se mezcla. El slot pasa a llamarse `belt-squat`. Se aparta del PDF. | Anotarla como alternativa de la prensa en cada sesión. Solo en el plan de 5 días. | barato |
 | 115 | **Las 3 series del 10/12 anotadas como Prensa pasan a Sentadilla belt por SQL** (ejercicio, slot y firma), recién con la versión nueva en el teléfono | Decisión de Gonza. Si no, la prensa hereda 200 kg de belt y la próxima Lower B arranca sin vez anterior. Antes de la versión nueva, la app no conoce el ejercicio. | Dejarlas como Prensa. | barato |
 
+## Abdominales en los días Upper (14/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 116 | **El crunch pasa de Lower A a Upper A y el ab wheel de Lower B a Upper B, al final del día, en los dos planes, con la misma prescripción** | Decisión de Gonza: los Lower lo desgastan demasiado y al final no le dan ganas. Cada uno va al Upper de su misma letra, el día siguiente en la semana nominal. Los slots conservan su id. La firma cambia de día, así que la primera vez en Upper no hay vez anterior principal ni prellenado: aparece Lower como referencia secundaria. La potencia y los aductores quedan donde están. Se aparta del PDF. | Cruzarlos (crunch en Upper B, ab wheel en Upper A). Pasar la potencia o los aductores a Lower B: no acorta la semana, solo mueve esos minutos. | barato |
+
+## Extensión bilateral y fly en el plan de 4 días (21/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 119 | **En Lower A, la extensión de cuádriceps es bilateral en los dos planes, con la misma prescripción (3×12-15, drop set)** | Decisión de Gonza, al pasar al plan de 4 días a mitad del mesociclo 1. Con el mismo slot, la firma es la misma y el historial y el prellenado siguen de un plan al otro. La unilateral queda solo en el Día 5. | La unilateral en Lower A del plan de 4 días, como estaba. | barato |
+| 120 | **El fly low-to-high queda en Upper B de los dos planes, con la misma prescripción (2×12-15) y en el mismo lugar, después de los laterales** | Decisión de Gonza. Se suma: el pullover y los gemelos del plan de 4 días quedan, y Upper B pasa de 29 a 31 series. | Upper B de 4 días sin fly, como estaba. | barato |
+
 ## Pendiente
 - **Fase 8, probar en el iPhone** (el secreto `VAPID_PRIVATE_KEY` ya está cargado): activar en
   Ajustes, bloquear el teléfono durante un descanso, +15 s, Saltar, la app a la vista, el
