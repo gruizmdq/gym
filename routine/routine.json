@@ -78,8 +78,7 @@
             { "id": "leg-curl", "exercise": "lying-leg-curl", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-0-1-0" },
             { "id": "leg-extension", "exercise": "leg-extension", "sets": 3, "reps": { "min": 12, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Abajo, rodilla bien flexionada", "technique": "drop-set", "note": "Rango completo abajo, sin patear arriba. Si molesta la rodilla, bajá el peso." },
             { "id": "adductors", "exercise": "adductor-machine", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Piernas abiertas al máximo, sin molestia en la ingle", "note": "Desde el mesociclo 2 se suman 2 series al final del Día 5." },
-            { "id": "triceps", "exercise": "triceps-pushdown", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-0-1-0" },
-            { "id": "crunch", "exercise": "cable-crunch", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 60, "tempo": "2-0-1-1", "note": "Carga progresiva." }
+            { "id": "triceps", "exercise": "triceps-pushdown", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-0-1-0" }
           ]
         },
         {
@@ -94,7 +93,8 @@
             { "id": "row", "exercise": "v-grip-cable-row", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 120, "tempo": "2-1-1-0", "pause": "Adelante, brazos extendidos, hombros protraídos", "alternatives": ["chest-supported-row"], "note": "Codos a la cadera." },
             { "id": "lateral-raise", "exercise": "cable-lateral-raise", "sets": 4, "reps": { "min": 12, "max": 20 }, "rest": 75, "tempo": "2-0-1-0", "technique": "drop-set" },
             { "id": "rear-delts", "exercise": "rear-delt-pec-deck", "sets": 3, "reps": { "min": 15, "max": 20 }, "rest": 60, "tempo": "2-0-1-1" },
-            { "id": "curl", "exercise": "incline-dumbbell-curl", "sets": 3, "reps": { "min": 10, "max": 12 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Abajo, brazo extendido detrás del cuerpo" }
+            { "id": "curl", "exercise": "incline-dumbbell-curl", "sets": 3, "reps": { "min": 10, "max": 12 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Abajo, brazo extendido detrás del cuerpo" },
+            { "id": "crunch", "exercise": "cable-crunch", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 60, "tempo": "2-0-1-1", "note": "Carga progresiva." }
           ]
         },
         {
@@ -107,8 +107,7 @@
             { "id": "belt-squat", "exercise": "belt-squat", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 120, "tempo": "2-0-1-0", "alternatives": ["leg-press", "hack-squat"], "note": "Sin técnicas: viene después del RDL." },
             { "id": "leg-curl", "exercise": "seated-leg-curl", "sets": 4, "reps": { "min": 10, "max": 12 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Adelante, pierna casi extendida", "technique": "rest-pause" },
             { "id": "leg-extension", "exercise": "leg-extension", "sets": 2, "reps": { "min": 15, "max": 20 }, "rest": 60, "tempo": "2-0-1-0" },
-            { "id": "triceps", "exercise": "overhead-cable-triceps-extension", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Codo flexionado detrás de la cabeza" },
-            { "id": "ab-wheel", "exercise": "ab-wheel", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 60, "tempo": "slow" }
+            { "id": "triceps", "exercise": "overhead-cable-triceps-extension", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Codo flexionado detrás de la cabeza" }
           ]
         },
         {
@@ -122,7 +121,8 @@
             { "id": "incline-press", "exercise": "incline-dumbbell-press", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 120, "tempo": "2-1-1-0", "pause": "Mancuernas a la altura del pecho, pecho abierto" },
             { "id": "lateral-raise", "exercise": "machine-lateral-raise", "sets": 4, "reps": { "min": 12, "max": 20 }, "rest": 75, "tempo": "2-0-1-0", "technique": "lengthened-partials" },
             { "id": "fly", "exercise": "low-to-high-cable-fly", "sets": 2, "reps": { "min": 12, "max": 15 }, "rest": 60, "tempo": "2-0-1-1" },
-            { "id": "curl", "exercise": "barbell-curl", "sets": 3, "reps": { "min": 8, "max": 10 }, "rest": 90, "tempo": "2-0-1-0", "alternatives": ["ez-bar-curl"], "note": "Barra Z si molesta el codo." }
+            { "id": "curl", "exercise": "barbell-curl", "sets": 3, "reps": { "min": 8, "max": 10 }, "rest": 90, "tempo": "2-0-1-0", "alternatives": ["ez-bar-curl"], "note": "Barra Z si molesta el codo." },
+            { "id": "ab-wheel", "exercise": "ab-wheel", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 60, "tempo": "slow" }
           ]
         },
         {
@@ -196,21 +196,9 @@
             },
             { "id": "leg-press", "exercise": "leg-press", "sets": 3, "reps": { "min": 10, "max": 12 }, "rest": 120, "tempo": "2-0-1-0", "technique": "rest-pause", "alternatives": ["hack-squat"] },
             { "id": "leg-curl", "exercise": "lying-leg-curl", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-0-1-0" },
-            {
-              "id": "leg-extension",
-              "exercise": "unilateral-leg-extension",
-              "sets": 3,
-              "reps": { "min": 12, "max": 15 },
-              "rest": 75,
-              "tempo": "2-1-1-0",
-              "pause": "Abajo, rodilla bien flexionada",
-              "technique": "drop-set",
-              "firstSide": "left",
-              "note": "Empezá con la izquierda, el lado débil. Con la derecha igualás las reps, sin hacer más."
-            },
+            { "id": "leg-extension", "exercise": "leg-extension", "sets": 3, "reps": { "min": 12, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Abajo, rodilla bien flexionada", "technique": "drop-set", "note": "Rango completo abajo, sin patear arriba. Si molesta la rodilla, bajá el peso." },
             { "id": "adductors", "exercise": "adductor-machine", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Piernas abiertas al máximo, sin molestia en la ingle", "note": "Desde el mesociclo 2 se suman 2 series al final de Lower B." },
-            { "id": "triceps", "exercise": "triceps-pushdown", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-0-1-0" },
-            { "id": "crunch", "exercise": "cable-crunch", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 60, "tempo": "2-0-1-1", "note": "Carga progresiva." }
+            { "id": "triceps", "exercise": "triceps-pushdown", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-0-1-0" }
           ]
         },
         {
@@ -225,7 +213,8 @@
             { "id": "row", "exercise": "v-grip-cable-row", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 120, "tempo": "2-1-1-0", "pause": "Adelante, brazos extendidos, hombros protraídos", "alternatives": ["chest-supported-row"], "note": "Codos a la cadera." },
             { "id": "lateral-raise", "exercise": "cable-lateral-raise", "sets": 4, "reps": { "min": 12, "max": 20 }, "rest": 75, "tempo": "2-0-1-0", "technique": "drop-set" },
             { "id": "rear-delts", "exercise": "rear-delt-pec-deck", "sets": 3, "reps": { "min": 15, "max": 20 }, "rest": 60, "tempo": "2-0-1-1" },
-            { "id": "curl", "exercise": "incline-dumbbell-curl", "sets": 3, "reps": { "min": 10, "max": 12 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Abajo, brazo extendido detrás del cuerpo" }
+            { "id": "curl", "exercise": "incline-dumbbell-curl", "sets": 3, "reps": { "min": 10, "max": 12 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Abajo, brazo extendido detrás del cuerpo" },
+            { "id": "crunch", "exercise": "cable-crunch", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 60, "tempo": "2-0-1-1", "note": "Carga progresiva." }
           ]
         },
         {
@@ -250,7 +239,6 @@
             },
             { "id": "leg-extension", "exercise": "leg-extension", "sets": 2, "reps": { "min": 15, "max": 20 }, "rest": 60, "tempo": "2-0-1-0" },
             { "id": "triceps", "exercise": "overhead-cable-triceps-extension", "sets": 3, "reps": { "min": 10, "max": 15 }, "rest": 90, "tempo": "2-1-1-0", "pause": "Codo flexionado detrás de la cabeza" },
-            { "id": "ab-wheel", "exercise": "ab-wheel", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 60, "tempo": "slow" },
             { "id": "adductors", "exercise": "adductor-machine", "sets": 2, "reps": { "min": 10, "max": 15 }, "rest": 75, "tempo": "2-1-1-0", "pause": "Piernas abiertas al máximo, sin molestia en la ingle", "fromMesocycle": 2, "note": "Las 2 series extra de aductores, desde el mesociclo 2." }
           ]
         },
@@ -265,8 +253,10 @@
             { "id": "row", "exercise": "chest-supported-row-high-handles", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 120, "tempo": "2-0-1-1", "note": "Espalda alta, codos abiertos." },
             { "id": "incline-press", "exercise": "incline-dumbbell-press", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 120, "tempo": "2-1-1-0", "pause": "Mancuernas a la altura del pecho, pecho abierto" },
             { "id": "lateral-raise", "exercise": "machine-lateral-raise", "sets": 4, "reps": { "min": 12, "max": 20 }, "rest": 75, "tempo": "2-0-1-0", "technique": "lengthened-partials" },
+            { "id": "fly", "exercise": "low-to-high-cable-fly", "sets": 2, "reps": { "min": 12, "max": 15 }, "rest": 60, "tempo": "2-0-1-1" },
             { "id": "curl", "exercise": "barbell-curl", "sets": 3, "reps": { "min": 8, "max": 10 }, "rest": 90, "tempo": "2-0-1-0", "alternatives": ["ez-bar-curl"], "note": "Barra Z si molesta el codo." },
-            { "id": "calves", "exercise": "standing-calf-raise", "sets": 3, "reps": { "min": 10, "max": 12 }, "rest": 60, "tempo": "2-2-1-1", "pause": "Talón abajo al máximo, gemelo estirado (y apretón arriba)" }
+            { "id": "calves", "exercise": "standing-calf-raise", "sets": 3, "reps": { "min": 10, "max": 12 }, "rest": 60, "tempo": "2-2-1-1", "pause": "Talón abajo al máximo, gemelo estirado (y apretón arriba)" },
+            { "id": "ab-wheel", "exercise": "ab-wheel", "sets": 3, "reps": { "min": 8, "max": 12 }, "rest": 60, "tempo": "slow" }
           ]
         }
       ]

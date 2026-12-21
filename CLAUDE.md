@@ -71,6 +71,9 @@ pará y preguntá.
 - **Sentadilla belt (rama `belt-squat`):** reemplaza a la prensa en Lower B de los dos planes,
   con prensa y hack como alternativas. Las 3 series del 10/12 anotadas como Prensa pasan a la
   belt por SQL, con la versión nueva ya en el teléfono.
+- **Abdominales en Upper (rama `abs-to-upper`):** el crunch pasa de Lower A a Upper A y el ab
+  wheel de Lower B a Upper B, al final del día, en los dos planes. En el plan de 4 días, la
+  extensión de Lower A pasa a bilateral y el fly queda en Upper B.
 - **Resumen con su versión (rama `summary-routine-version`):** el resumen de una sesión arma sus
   slots con el día de la versión de la rutina con que se hizo, y la Lower B del 10/12 pasa por
   SQL a la versión de la belt.
@@ -256,6 +259,11 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
   (pares). La prensa queda fija.
 - **Lower B:** sentadilla belt fija, en lugar de la prensa del PDF. Prensa y hack quedan como
   alternativas.
+- **Abdominales:** al final de los días Upper, no de los Lower como en el PDF: crunch en Upper A,
+  ab wheel en Upper B.
+- **Extensión de cuádriceps en Lower A:** bilateral en los dos planes. La unilateral queda solo en
+  el Día 5.
+- **Fly low-to-high:** en Upper B de los dos planes.
 - **Firma de prescripción** = clave de día + ejercicio realmente usado + rango de reps +
   cadencia + técnica del slot (en un bloque de potencia, `power` en lugar de la cadencia y sin
   técnica). Unilateral es parte del ejercicio: la extensión unilateral
