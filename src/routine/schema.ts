@@ -68,7 +68,7 @@ const NoticeSchema = z.strictObject({
   text: z.string().min(1),
 })
 
-const DaySchema = z.strictObject({
+export const DaySchema = z.strictObject({
   // Shared across plans: Lower A of the 5-day and the 4-day plan are the same context.
   key: id,
   name: z.string().min(1),

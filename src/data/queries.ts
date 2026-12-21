@@ -19,6 +19,14 @@ export function useSessionSets(sessionId: string | undefined) {
   )
 }
 
+// The content of a saved routine version; null if it isn't on the phone.
+export function useRoutineContent(version: string | undefined) {
+  return useLiveQuery(
+    async () => (version ? ((await db.routines.get(version))?.content ?? null) : undefined),
+    [version],
+  )
+}
+
 // History of one or more exercises (the slot's and its alternatives), from every session.
 export function useExerciseSets(ids: string[]) {
   const key = ids.join(',')

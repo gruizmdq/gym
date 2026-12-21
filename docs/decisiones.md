@@ -243,6 +243,13 @@ Formato: **decisión** · por qué · alternativa descartada · costo de reverti
 |---|---|---|---|---|
 | 116 | **El crunch pasa de Lower A a Upper A y el ab wheel de Lower B a Upper B, al final del día, en los dos planes, con la misma prescripción** | Decisión de Gonza: los Lower lo desgastan demasiado y al final no le dan ganas. Cada uno va al Upper de su misma letra, el día siguiente en la semana nominal. Los slots conservan su id. La firma cambia de día, así que la primera vez en Upper no hay vez anterior principal ni prellenado: aparece Lower como referencia secundaria. La potencia y los aductores quedan donde están. Se aparta del PDF. | Cruzarlos (crunch en Upper B, ab wheel en Upper A). Pasar la potencia o los aductores a Lower B: no acorta la semana, solo mueve esos minutos. | barato |
 
+## Resumen de una sesión con su versión de la rutina (14/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 117 | **El resumen de una sesión arma sus slots con el día de la versión de la rutina con que se hizo; el catálogo, las semanas y los nombres son los de la actual.** Sin esa versión en el teléfono, o si su día no valida con el schema de hoy, usa la actual | Decisión de Gonza. Con la rutina actual, cada cambio esconde series de las sesiones viejas y marca como pendientes slots que ese día no existían: el resumen del 07/12 ya mostraba la potencia y los aductores sin hacer, y con los abdominales en Upper perdía el crunch. Solo el día, porque la versión del 07/12 no tiene `weekdays`, que se agregó después, y entera no valida. Los ids del catálogo son estables y las semanas no cambiaron entre versiones. El historial, el CSV y el MCP leen las series directo y no pierden nada; siguen con la rutina actual. | La versión entera validada con el schema actual: no arregla el 07/12. La versión entera con un schema de lectura más permisivo: hay que mantener dos schemas. | barato |
+| 118 | **La Lower B del 10/12 pasa por SQL de la versión `2becf36fe3a6` a `d39554a175dd`**, y una carga por SQL que cambia el slot de una serie mueve también la versión de su sesión | Decisión de Gonza. Sus series ya son de la belt (115), que su versión no tiene: con esa versión, el resumen escondería la belt y mostraría la prensa sin hacer. | Que el resumen use la rutina actual si la versión no tiene el slot de alguna serie. Dejarla así. | barato |
+
 ## Extensión bilateral y fly en el plan de 4 días (21/12/2026)
 
 | # | Decisión | Por qué | Descartado | Revertir |

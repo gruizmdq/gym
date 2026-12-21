@@ -5,11 +5,13 @@ import type { SetRecord } from '../../data/db'
 import {
   useExerciseSets,
   useExerciseSettings,
+  useRoutineContent,
   useSessionSets,
   useSessions,
 } from '../../data/queries'
 import { progression, suggestsInWeek, type Verdict } from '../../domain/progression'
 import { regressed } from '../../domain/regression'
+import { routineForSession } from '../../domain/routineVersion'
 import { isPowerSet, type Side, volume } from '../../domain/sets'
 import { routine } from '../../routine/routine'
 import { button } from '../../ui/buttons'
@@ -146,15 +148,18 @@ export function SummaryPage() {
     .sort((a, b) => b.sortOrder - a.sortOrder)[0]
   const previousSets = useSessionSets(previous?.id)
   const history = useExerciseSets([...new Set(sets?.map((s) => s.exerciseId))])
+  const saved = useRoutineContent(session?.routineVersion)
   const [notes, setNotes] = useState<string | null>(null)
 
-  if (!sessions || !sets || !settings || !history) {
+  if (!sessions || !sets || !settings || !history || (session && saved === undefined)) {
     return <div aria-busy="true" className="min-h-dvh bg-bg" />
   }
   if (!session) return <Navigate to="/" replace />
 
   const day = sessionDay(routine, session)
-  const slots = sessionSlots(routine, session, sets, settings)
+  // The slots the day had when the session was done: a later change of the routine doesn't hide
+  // its sets or add slots it didn't have.
+  const slots = sessionSlots(routineForSession(routine, session, saved), session, sets, settings)
   // Tempo is checked in hypertrophy sets; speed, in power ones.
   const done = sets.filter((s) => s.done && !isPowerSet(s))
   const powerDone = sets.filter((s) => s.done && isPowerSet(s))
