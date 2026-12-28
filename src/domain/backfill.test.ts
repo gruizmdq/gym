@@ -13,6 +13,7 @@ const RECORDS: MesocycleRecord[] = [{ number: 1, plan: '5d', start: '2026-12-07'
 // Finished sessions, finished at noon of their date.
 const done = (...days: [string, string][]): RotationSession[] =>
   days.map(([day, date]) => ({
+    plan: '5d',
     day,
     date,
     status: 'finished',
@@ -58,13 +59,14 @@ describe('backfill suggestion', () => {
       ...done(['lower-a', '2027-02-01'], ['upper-a', '2027-02-02'], ['lower-b', '2027-02-04']),
       // Backfilled Wednesday: ordered at the end of its day.
       {
+        plan: '5d',
         day: 'lower-b',
         date: '2027-02-03',
         status: 'finished',
         sortOrder: Date.parse('2027-02-03T23:59:59Z'),
       },
     ] satisfies RotationSession[]
-    expect(upNext(PLANS['5d'] as string[], sessions)).toEqual({ day: 'upper-b', resume: false })
+    expect(upNext('5d', sessions, sequenceOf)).toEqual({ day: 'upper-b', resume: false })
   })
 
   it('the mesocycle and week of that date', () => {
@@ -85,7 +87,7 @@ describe('backfill suggestion', () => {
   it('a session in progress doesn’t count', () => {
     const sessions: RotationSession[] = [
       ...done(['lower-a', '2027-02-01']),
-      { day: 'upper-a', date: '2027-02-02', status: 'in-progress', sortOrder: 1 },
+      { plan: '5d', day: 'upper-a', date: '2027-02-02', status: 'in-progress', sortOrder: 1 },
     ]
     expect(suggest(sessions, '2027-02-02')).toMatchObject({ day: 'upper-a' })
   })
