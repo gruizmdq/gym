@@ -22,6 +22,7 @@ export function TodayPage() {
   const sessions = useSessions()
   const weights = useWeights()
   const [confirmSkip, setConfirmSkip] = useState(false)
+  const [pickingDay, setPickingDay] = useState(false)
   const [weighing, setWeighing] = useState(false)
   const today = isoDate(new Date())
 
@@ -49,8 +50,8 @@ export function TodayPage() {
     )
   }
 
-  const start = async () => {
-    if (!e.resume) await startSession(e.plan.id, e.day.key)
+  const start = async (day: string) => {
+    if (!e.resume) await startSession(e.plan.id, day)
     navigate('/session')
   }
 
@@ -79,13 +80,20 @@ export function TodayPage() {
       <div
         className={`fixed inset-x-4 z-20 mx-auto flex max-w-[calc(var(--container-app)-2rem)] flex-col gap-1 ${aboveTabBar}`}
       >
-        <button type="button" className={button.primary} onClick={() => void start()}>
+        <button type="button" className={button.primary} onClick={() => void start(e.day.key)}>
           {e.resume ? 'Continuar' : 'Empezar'} {e.day.name}
         </button>
-        {e.day.skippable && !e.resume && (
-          <button type="button" className={button.ghost} onClick={() => setConfirmSkip(true)}>
-            Saltear {e.day.name}
-          </button>
+        {!e.resume && (
+          <div className="flex gap-1">
+            {e.day.skippable && (
+              <button type="button" className={button.ghost} onClick={() => setConfirmSkip(true)}>
+                Saltear {e.day.name}
+              </button>
+            )}
+            <button type="button" className={button.ghost} onClick={() => setPickingDay(true)}>
+              Entrenar otro día
+            </button>
+          </div>
         )}
       </div>
 
@@ -103,6 +111,42 @@ export function TodayPage() {
             Volver
           </button>
         </div>
+      </Sheet>
+
+      <Sheet
+        open={pickingDay}
+        onClose={() => setPickingDay(false)}
+        title="¿Qué día querés entrenar?"
+        description={`${e.day.name} queda pendiente: te toca en la próxima sesión.`}
+      >
+        <div className="flex flex-col gap-2.5">
+          {e.rotation
+            .filter((r) => r.state !== 'up-next')
+            .map(({ day, state }) => (
+              <button
+                key={day.key}
+                type="button"
+                onClick={() => void start(day.key)}
+                className="flex w-full items-center gap-3 rounded-[18px] p-3.5 text-left shadow-[inset_0_0_0_1.5px_var(--color-line)]"
+              >
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="font-semibold text-body">{day.name}</span>
+                  <span className="text-foot text-ink-2">{day.focus}</span>
+                  {state !== 'pending' && (
+                    <span className="text-foot text-ink-3">
+                      {state === 'done'
+                        ? 'Ya lo hiciste en esta vuelta'
+                        : 'Lo salteaste en esta vuelta'}
+                    </span>
+                  )}
+                </span>
+                <span className="font-semibold text-accent text-sub">Empezar</span>
+              </button>
+            ))}
+        </div>
+        <button type="button" className={button.neutral} onClick={() => setPickingDay(false)}>
+          Volver
+        </button>
       </Sheet>
 
       {weighing && weights && (
