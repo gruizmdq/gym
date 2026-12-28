@@ -31,7 +31,7 @@ import {
 const INSTRUCTIONS = `Gonza's personal gym log (a PWA on his iPhone). Talk to him in Spanish (rioplatense, voseo).
 - Dates are local Argentina dates (YYYY-MM-DD).
 - A set's weight goes with its unit: kg, lb or bricks (plates counted on an old machine; bricks only compare with bricks and never add to kg volume). Dumbbell weights are per dumbbell. Unilateral sets come per side.
-- Mesocycles last 6 weeks; week 6 is the deload. "Up next" follows the rotation, not the weekday. Only Day 5 can be skipped.
+- Mesocycles last 6 weeks; week 6 is the deload. "Up next" is the first day of the plan not done in the current round, not the weekday's. Gonza can train another day: the one left behind stays pending. Only Day 5 can be skipped.
 - Writes go to the same database the phone syncs; it shows them the next time the app syncs.`
 
 const ok = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }] })

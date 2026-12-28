@@ -11,7 +11,7 @@ import {
   prescription,
   weekSummary,
 } from '../../domain/prescription'
-import { type RotationSession, rotationState, upNext } from '../../domain/rotation'
+import { followingDay, rotationState, upNext } from '../../domain/rotation'
 import type { Day, Plan, PowerSlot, Routine, Slot } from '../../routine/schema'
 
 // Joins the domain with what is stored to build what Today, the session and Settings show.
@@ -36,10 +36,8 @@ export function findDay(plan: Plan, key: string): Day {
   return day
 }
 
-export function nextDay(plan: Plan, day: Day): Day {
-  const i = plan.days.findIndex((d) => d.key === day.key)
-  return plan.days[(i + 1) % plan.days.length] ?? day
-}
+export const sequenceOf = (routine: Routine) => (plan: string) =>
+  findPlan(routine, plan).days.map((d) => d.key)
 
 export type DayItem =
   | ({ kind: 'hypertrophy'; slot: Slot } & Prescription)
@@ -85,9 +83,8 @@ export function buildTraining(
   if (!meso) return null
 
   const plan = findPlan(routine, meso.plan)
-  const sequence = plan.days.map((d) => d.key)
-  const history: RotationSession[] = sessions
-  const upcoming = upNext(sequence, history)
+  const daysOf = sequenceOf(routine)
+  const upcoming = upNext(plan.id, sessions, daysOf)
   const inProgress = sessions.find((s) => s.status === 'in-progress')
 
   // A session in progress keeps the plan, week and mesocycle it started with.
@@ -112,11 +109,20 @@ export function buildTraining(
     exercises,
     totalSets: exercises.reduce((total, e) => total + itemSets(e), 0),
     notices: dayNotices(day, week),
-    rotation: rotationState(sequence, history).map((r) => ({
+    rotation: rotationState(plan.id, sessions, daysOf).map((r) => ({
       ...r,
       day: findDay(plan, r.day),
     })),
-    next: nextDay(dayPlan, day),
+    // What follows once today's is done or skipped.
+    next: findDay(
+      dayPlan,
+      followingDay(
+        dayPlan.id,
+        sessions,
+        inProgress ?? { plan: dayPlan.id, day: day.key, date, sortOrder: Number.POSITIVE_INFINITY },
+        daysOf,
+      ),
+    ),
     lastDuration: last?.finishedAt ? last.finishedAt - last.startedAt : null,
     // The plan can change when a mesocycle starts, until its first session.
     canChangePlan: !sessions.some((s) => s.mesocycle === meso.number && s.status !== 'discarded'),

@@ -8,10 +8,10 @@ import { routine } from '../../routine/routine'
 import { button } from '../../ui/buttons'
 import { longDate } from '../../ui/format'
 import { Sheet } from '../../ui/Sheet'
-import { findPlan } from '../training/state'
+import { findPlan, sequenceOf } from '../training/state'
 
 const WEEKS = routine.mesocycle.weeks.length
-const sequenceOf = (plan: string) => findPlan(routine, plan).days.map((d) => d.key)
+const daysOf = sequenceOf(routine)
 
 function Icon({ d }: { d: string }) {
   return (
@@ -45,7 +45,7 @@ export function BackfillSheet({ open, onClose }: { open: boolean; onClose: () =>
   const range = records ? backfillRange(records, today) : null
   const suggestion =
     records && sessions && range && date >= range.from && date <= range.to
-      ? backfillSuggestion(records, sessions, date, WEEKS, sequenceOf)
+      ? backfillSuggestion(records, sessions, date, WEEKS, daysOf)
       : null
   const plan = suggestion ? findPlan(routine, suggestion.mesocycle.plan) : null
   const day = chosen && plan?.days.some((d) => d.key === chosen) ? chosen : suggestion?.day

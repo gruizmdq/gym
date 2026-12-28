@@ -3,13 +3,14 @@ import { Link, Navigate, Outlet, useNavigate } from 'react-router'
 import { addRest, discardSession, endRest, finishSession, resumeExercise } from '../../data/actions'
 import { useExerciseSettings, useSessionSets, useSessions } from '../../data/queries'
 import { TECHNIQUE_LABEL, weekSummary } from '../../domain/prescription'
+import { followingDay } from '../../domain/rotation'
 import { routine } from '../../routine/routine'
 import { button } from '../../ui/buttons'
 import { useWakeLock } from '../../ui/device'
 import { clock, range, shortDate } from '../../ui/format'
 import { Sheet } from '../../ui/Sheet'
 import { useNow } from '../../ui/useNow'
-import { findPlan, nextDay } from '../training/state'
+import { findDay, findPlan, sequenceOf } from '../training/state'
 import { isPending, nextSlot, type SessionSlot, sessionDay, sessionSlots, slotName } from './model'
 
 // While a session is open, the screen stays on (not while logging a past one).
@@ -47,7 +48,10 @@ export function SessionPage() {
   const remaining = rest ? rest.endsAt - now : 0
   const upcoming = nextSlot(slots, rest?.slotId)
   const target = rest ? upcoming : nextSlot(slots)
-  const followingDay = nextDay(findPlan(routine, session.plan), day)
+  const next = findDay(
+    findPlan(routine, session.plan),
+    followingDay(session.plan, sessions, session, sequenceOf(routine)),
+  )
   const skipped = slots.filter((s) => s.skipped)
 
   const finish = async () => {
@@ -272,8 +276,8 @@ export function SessionPage() {
         title={`¿Terminar ${day.name}?`}
         description={
           missing.length
-            ? `Te ${missing.length === 1 ? 'falta 1 ejercicio' : `faltan ${missing.length} ejercicios`}. Quedan como salteados y la rotación sigue con ${followingDay.name}.`
-            : `Cuenta como hecha y la rotación sigue con ${followingDay.name}.`
+            ? `Te ${missing.length === 1 ? 'falta 1 ejercicio' : `faltan ${missing.length} ejercicios`}. Quedan como salteados y la rotación sigue con ${next.name}.`
+            : `Cuenta como hecha y la rotación sigue con ${next.name}.`
         }
       >
         {missing.length > 0 && (

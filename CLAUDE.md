@@ -77,6 +77,8 @@ pará y preguntá.
 - **Resumen con su versión (rama `summary-routine-version`):** el resumen de una sesión arma sus
   slots con el día de la versión de la rutina con que se hizo, y la Lower B del 10/12 pasa por
   SQL a la versión de la belt.
+- **Entrenar otro día (rama `pick-day`):** en Hoy se puede empezar un día distinto del que toca, y
+  la rotación pasa a ser por vueltas: el que quedó atrás sigue pendiente.
 
 ## Plan por fases
 | Fase | Contenido | Lista cuando |
@@ -231,17 +233,23 @@ worker/              el MCP remoto (Cloudflare Worker): index.ts (OAuth), author
   orden de la rotación.
 
 ## Reglas de dominio
-- **Rotación:** "hoy toca" es la sesión siguiente a la última completada (por fecha), en la secuencia
-  del plan activo, sin importar el día de la semana. **Solo el Día 5 se puede saltear**
-  (botón "Saltear Día 5"); los demás no.
+- **Rotación:** "hoy toca" es el primer día del plan activo que falta en la vuelta en curso, sin
+  importar el día de la semana. **Solo el Día 5 se puede saltear** (botón "Saltear Día 5"); los
+  demás no.
+  - Una vuelta es cada día del plan una vez, en cualquier orden. Con todos hechos (o el Día 5
+    salteado), la sesión siguiente abre otra. Las sesiones cuentan por fecha, y cada una con los
+    días del plan con que se hizo.
+  - "Entrenar otro día" (Hoy) empieza cualquier otro día del plan. El que tocaba queda pendiente y
+    sigue siendo el próximo.
+  - Repetir un día de la vuelta no la mueve ni cuenta para la siguiente.
 - **Semana nominal:** la del PDF. 5 días: Lower A el lunes, Upper A el martes, Lower B el
   jueves, Upper B el viernes y Día 5 el domingo; miércoles y sábado, descanso. 4 días: igual,
   con el domingo también de descanso. Es solo una guía: en Hoy, la tira de la rotación tiene
   los 7 días, con el día de la semana arriba de cada sesión y los descansos en columnas
   angostas que no se tocan. No marca cuál es hoy y no cambia la rotación.
 - **Cambio de plan (5d ↔ 4d):** solo al empezar un mesociclo, hasta la primera sesión de
-  ese mesociclo. La rotación sigue desde el último día hecho; si ese día no existe en el
-  plan nuevo (Día 5 → 4d), arranca en Lower A.
+  ese mesociclo. La vuelta en curso sigue con los días del plan nuevo; si no falta ninguno
+  (Día 5 → 4d), arranca en Lower A.
 - **Mesociclo:** 6 semanas contadas desde su fecha de inicio. El cambio manual de semana
   mueve esa fecha. Al terminar la semana 6, el siguiente arranca solo.
 - **Semanas:**

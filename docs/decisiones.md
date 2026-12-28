@@ -257,6 +257,13 @@ Formato: **decisión** · por qué · alternativa descartada · costo de reverti
 | 119 | **En Lower A, la extensión de cuádriceps es bilateral en los dos planes, con la misma prescripción (3×12-15, drop set)** | Decisión de Gonza, al pasar al plan de 4 días a mitad del mesociclo 1. Con el mismo slot, la firma es la misma y el historial y el prellenado siguen de un plan al otro. La unilateral queda solo en el Día 5. | La unilateral en Lower A del plan de 4 días, como estaba. | barato |
 | 120 | **El fly low-to-high queda en Upper B de los dos planes, con la misma prescripción (2×12-15) y en el mismo lugar, después de los laterales** | Decisión de Gonza. Se suma: el pullover y los gemelos del plan de 4 días quedan, y Upper B pasa de 29 a 31 series. | Upper B de 4 días sin fly, como estaba. | barato |
 
+## Entrenar otro día (28/12/2026)
+
+| # | Decisión | Por qué | Descartado | Revertir |
+|---|---|---|---|---|
+| 121 | **"Hoy toca" es el primer día del plan que falta en la vuelta en curso, en vez del siguiente al último hecho; "Entrenar otro día" en Hoy empieza cualquier otro** | Pedido de Gonza: un lunes cansado quiere hacer Upper A y dejar Lower A para el martes. Con la regla anterior, después de Upper A tocaba Lower B, y después de Lower A otra vez Upper A. En orden, las dos reglas dan lo mismo. No se guarda nada nuevo: la vuelta sale de las sesiones. | Elegir el día sin cambiar la rotación. Guardar los días pendientes. | barato |
+| 122 | **Un día que quedó atrás se sigue proponiendo hasta hacerlo, aunque se empiece otra vez por Lower A; repetir un día no cuenta para la vuelta siguiente** | Aprobado por Gonza con la tabla de casos. Así no se pierde un día sin querer, y siempre se puede elegir otro. | Que volver a Lower A abra una vuelta nueva y descarte lo pendiente. | barato |
+
 ## Pendiente
 - **Fase 8, probar en el iPhone** (el secreto `VAPID_PRIVATE_KEY` ya está cargado): activar en
   Ajustes, bloquear el teléfono durante un descanso, +15 s, Saltar, la app a la vista, el

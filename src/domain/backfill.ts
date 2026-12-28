@@ -28,5 +28,5 @@ export function backfillSuggestion(
   const mesocycle = mesocycleAt(records, date, weeksPerMesocycle)
   if (!mesocycle) return null
   const upToThatDay = sessions.filter((s) => s.date <= date && s.status !== 'in-progress')
-  return { mesocycle, day: upNext(sequenceOf(mesocycle.plan), upToThatDay).day }
+  return { mesocycle, day: upNext(mesocycle.plan, upToThatDay, sequenceOf).day }
 }
